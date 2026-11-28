@@ -67,6 +67,9 @@ def test_the_conversion_table_is_arithmetic_on_k():
 
 
 def test_the_refusal_lines_in_the_documents():
-    assert TURN_REFUSE == round(COMPUTE_REFUSE / COMPUTE_CAP, 3) == 1.065
-    for name in ("public/base-interface.md", "public/rules.md", "public/special-P4.md"):
-        assert "1.065" in _read(name), name
+    # Salem's decision card 11-28 12:39Z (S43): Q = 1.12, set from the PC's noise (LD-98), no longer 1.15 / 1.08
+    assert TURN_REFUSE == 1.12 and COMPUTE_REFUSE == 1.15 and COMPUTE_CAP == 1.08
+    for name, line in (("public/base-interface.md", "这条线的 1.12 倍不过"), ("public/rules.md", "回合开头超过预算的 1.12 倍"),
+                       ("public/special-P4.md", "」的 1.12 倍。"), ("public/submit.md", "「回合开头」不超过 **1.12**")):
+        doc = _read(name)
+        assert line in doc and "1.065" not in doc and "1.15 ÷ 1.08" not in doc, name

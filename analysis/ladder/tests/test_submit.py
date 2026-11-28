@@ -544,7 +544,7 @@ def test_two_rules_one_of_which_must_hold():
     """Salem 11-27: the turn starts get 1.08 x the default's there + K default turns, every other decision 1.08 as
     before; the old rule (all steps) still passes what it passed."""
     k = submit.TURN_K
-    assert k > 0 and submit.TURN_REFUSE == 1.065
+    assert k > 0 and submit.TURN_REFUSE == 1.12
     planner = [_part(F=54 + 0.9 * k * 99, R=46, **DEFAULT_PAIR)] * 50           # within K: the turn rule
     r3, b, over, warned, rule = _verdict(planner, k)
     assert r3 > submit.COMPUTE_REFUSE and over == [] and rule == "turn" and warned == [], (r3, b)

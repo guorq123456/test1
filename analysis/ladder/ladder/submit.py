@@ -113,8 +113,9 @@ COMPUTE_REFUSE = 1.15                              # refused above: the cap's pu
 # above TURN_REFUSE of their budget). TURN_K = 0 turns the turn rule off: exactly the old decision.
 TURN_K = 2                                         # Salem's decision card 11-28 00:41Z (S41): the default turns a
                                                    # turn start may add; defined here only, the rest import it
-TURN_REFUSE = round(COMPUTE_REFUSE / COMPUTE_CAP, 3)   # Q: the turn starts' refusal line over their budget (1.065:
-                                                   # S15's relative allowance; to be set again from the PC's noise)
+TURN_REFUSE = 1.12                                 # Q: the turn starts' refusal line over their budget. Salem's
+                                                   # decision card 11-28 12:39Z (S43), from the PC's noise (LD-98):
+                                                   # an honest full-K planner refused ~2%, one 30% over ~89%
 PEEK_TURN_POINTS = 2                               # turn starts (of turns with 2+ decisions) carried through the turn
 TURN_WALL_WARN_S = 10.0                            # a turn start's wall clock warned above (the step limit's third)
 U_TWIN_WARN = 1.25                                 # the default's cost a turn on the submission's positions over on

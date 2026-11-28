@@ -82,7 +82,7 @@ mulligan included) are the in-turn ones; each against the default strategy on th
 submission's smoke games (submit.py; compute_audit.py at a period's end). Accepted when either holds: the old rule,
 all decisions together at most 1.08 times the default's (refused over 1.15: A5, A25, S15); or the turn rule, the
 in-turn decisions at most that and the turn-start decisions at most 1.08 times the default's on them plus K times
-the default's CPU over the whole of those own turns (K = submit.TURN_K; refused over 1.15 / 1.08 times that line).
+the default's CPU over the whole of those own turns (K = submit.TURN_K; refused over submit.TURN_REFUSE = 1.12 times that line).
 Budget not spent is gone; under the turn rule neither part lends to the other. Every decision, turn_start included,
 is on the step clock (30 s: runner). The gate compares an update's compute with its old version's (S16; gate.py).
 No trained model or pilot (A12: the reader refuses the svsim modules that load one and, by function, the svsim
