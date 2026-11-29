@@ -505,3 +505,35 @@ def test_the_old_3_to_4_period_line_replays_the_same(tmp_path):
     again = P.Pool(tmp_path / "p")
     assert again.private_rows() == pool.private_rows()
     assert again.members[p3].full_strategy_period and not again.members[p3].protected
+
+
+def test_a_late_entry_counts_in_its_own_period(tmp_path):
+    """S46 (Salem 11-29): pool.enter(entry_period=4) in period 5, for a period-4 deck kept out then: the member's
+    entry period is 4, period 4's one-per-class count applies (not period 5's), it can be updated in period 5 and is
+    protected until period 5 ends. Only a player's, only an earlier period that took decks, never in a check pool;
+    the replay gives the same state."""
+    pool = at_period(baseline_pool(tmp_path), 5)
+    late = pool.enter(synth_deck(1, 7), "py:helpers:Random", "fable", entry_period=4)
+    m = pool.members[late]
+    assert (m.entry_period, m.cr, m.protected) == (4, 1500, True)
+    with pytest.raises(P.PoolError, match="one per class"):
+        pool.enter(synth_deck(1, 8), "py:helpers:Random", "fable", entry_period=4)   # period 4's forest: taken
+    now = pool.enter(synth_deck(1, 8), "py:helpers:Random", "fable")                 # period 5's: still open
+    assert pool.members[now].entry_period == 5
+    for bad in (5, 6, 2, 0):          # this period, a later one, a strategy period, the baseline run
+        with pytest.raises(P.PoolError, match="late entry"):
+            pool.enter(synth_deck(2, 9), "py:helpers:Random", "fable", entry_period=bad)
+    for host in ("baseline", "salem"):
+        with pytest.raises(P.PoolError, match="late entry"):
+            pool.enter(synth_deck(2, 9), "bot:greedy", host, entry_period=4)
+    chk = at_period(P.Pool.create(tmp_path / "c", SEEDS, rng_seed=7, check=True), 5)
+    with pytest.raises(P.PoolError, match="late entry"):
+        chk.enter(synth_deck(2, 9), "bot:greedy", "fable", entry_period=4)
+    assert pool.update(late, "bot:mcts:200+plan", gate="G-0001") == 2
+    with pytest.raises(P.PoolError, match="entered in this period"):
+        pool.update(now, "bot:mcts:200+plan", gate="G-0002")
+    again = P.Pool(tmp_path / "p")
+    assert again.members[late].entry_period == 4 and again.members[late].version == 2
+    at_period(pool, 6)
+    assert not pool.members[late].protected and pool.members[now].protected
+    assert P.Pool(tmp_path / "p").private_rows() == pool.private_rows()           # the replay, after the advance

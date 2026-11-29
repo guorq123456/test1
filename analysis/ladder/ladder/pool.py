@@ -319,9 +319,13 @@ class Pool:
     # --- entering, updating, periods ---------------------------------------------------------------------------
 
     def enter(self, deck, strategy: str, owner: str, deck_code: str | None = None, note: str = "",
-              base_version: str | None = None, rng=None, cr: int | None = None) -> str:
+              base_version: str | None = None, rng=None, cr: int | None = None,
+              entry_period: int | None = None) -> str:
         """A new member at 1500 (§4.1). Only in the baseline run (host members) or a period that takes decks: a deck
-        period (§4.5, periods 1 and 3) or from period 4 a merged period (Salem S35/S36; A19 held for period 2 only)."""
+        period (§4.5, periods 1 and 3) or from period 4 a merged period (Salem S35/S36; A19 held for period 2 only).
+        `entry_period`: a player's deck accepted in an earlier period that took decks and kept out of the pool then
+        (special period 4), entered now as that period's (Salem S46, 11-29): its one-per-class count and its
+        protection and update rules go by that period, not this one."""
         from ladder import base
         check = self.params.get("check", False)
         if cr is not None and not check:
@@ -329,6 +333,11 @@ class Pool:
         kind = period_kind(self.period)
         if kind != "baseline" and not takes_decks(self.period):
             raise PoolError("no new decks in a strategy period (§4.5)")
+        if entry_period is not None and (owner in HOST_OWNERS or check or not 1 <= int(entry_period) < self.period
+                                         or not takes_decks(int(entry_period))):
+            raise PoolError(f"a late entry (S46) is a player's deck of an earlier period that took decks, "
+                            f"not period {entry_period} in period {self.period}")
+        period = self.period if entry_period is None else int(entry_period)
         if owner not in HOST_OWNERS and kind == "baseline" and not check:
             raise PoolError("players' decks enter from period 1")
         ids = [int(c) for c in deck]
@@ -343,7 +352,7 @@ class Pool:
             mine = [m for m in self.active() if m.owner == owner]
             if MAX_PER_PLAYER is not None and len(mine) >= MAX_PER_PLAYER:
                 raise PoolError(f"{owner} already has {len(mine)} members in the pool (at most {MAX_PER_PLAYER})")
-            new_here = [m for m in self.members.values() if m.owner == owner and m.entry_period == self.period
+            new_here = [m for m in self.members.values() if m.owner == owner and m.entry_period == period
                         and m.craft == craft]
             if len(new_here) >= NEW_DECKS_PER_CLASS:
                 raise PoolError(f"{owner} already entered a {CRAFT_ZH[craft]} deck this period (S5: one per class)")
@@ -355,7 +364,7 @@ class Pool:
                 break
         mid = f"m{len(self.members) + 1:04d}"
         m = Member(mid=mid, anon=anon, craft=craft, deck=ids, deck_code=deck_code, owner=owner,
-                   entry_period=self.period, strategy=strategy, base_version=base_version or base.BASE_VERSION,
+                   entry_period=period, strategy=strategy, base_version=base_version or base.BASE_VERSION,
                    note=note, cr=int(cr) if cr is not None else rules.ENTRY_CR)
         d = asdict(m)
         d.pop("history")

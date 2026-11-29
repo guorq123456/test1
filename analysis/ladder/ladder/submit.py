@@ -4,6 +4,7 @@
                                                     # counts nothing (P: a special period's own rules, e.g. 4)
     python -m ladder.submit receive  DIR --player fable --pool POOLDIR --out SUBDIR [--workers 15] --mask 0x3FC3FC
     python -m ladder.submit admit    SUBDIR --receipt S-0001 --pool POOLDIR   # an accepted new deck enters the pool
+    python -m ladder.submit admit    SUBDIR --receipt S-xxxx --pool POOLDIR --late S46   # a kept-out period-4 deck, later
     python -m ladder.submit status   SUBDIR --pool POOLDIR --player fable         # classes done / missing (open) this period
     python -m ladder.submit deliver  SUBDIR --pool POOLDIR --players C:\\claude\\ladder-players   # receipts, gate results, status
                                                                              # into each player's receipts\\ (A50)
@@ -372,7 +373,7 @@ def check_slots(sub: dict, player: str, pool, lines: list[dict]) -> tuple[list[s
             elif first[0]["route"]["steps"] != route["steps"]:
                 problems.append("总步数和第 1 步说的不一样")
         mid = names.get(meta["member"])
-        kept = special.held(lines, player)                # accepted decks of period 4, never admitted
+        kept = special.held(lines, player)                # accepted decks of period 4 (S46: some admitted later)
         entered_here = mid is not None and mid in pool.members and pool.members[mid].entry_period == pool.period
         sent_here = mid is None and any(l.get("ev") == "receipt" and l.get("player") == player and l.get("kind") == "deck"
                                         and l.get("period") == pool.period and l.get("member") == meta["member"]
@@ -416,6 +417,11 @@ def status(subdir: Path, pool_dir: Path, player: str) -> dict:
         out["classes_open"] = [CRAFT_ZH[c] for c in sorted(CRAFT_ZH) if c not in done]
     if special.is_special(pool.period):
         out.update(special.status(ledger(subdir), pool.period, player))
+    late = [{"member": l["member"], "receipt": l["receipt"], "period": l["entry_period"]} for l in ledger(subdir)
+            if l.get("ev") == "admit" and l.get("player") == player and l.get("late")
+            and l.get("pool_period") == pool.period]  # kept-out decks Salem let in afterwards (S46), told this period
+    if late:
+        out["late"] = late
     return out
 
 
@@ -445,6 +451,9 @@ def status_text(st: dict, lines: list[dict]) -> str:
     elif st["kind"] == "merged":
         out += [f"- 新卡组已经收下的职业：{'、'.join(st['classes_done']) or '还没有'}",
                 f"- 还能交（可交可不交，每个职业最多一副）：{'、'.join(st['classes_open']) or '七个职业都交过了'}"]
+    for d in st.get("late", []):                          # S46: the player's own decks only
+        out.append(f"- 第 {d['period']} 期收下、当时没进池子的 {d['member']}（{d['receipt']}）：Salem 后来定了放进池子，"
+                   f"按第 {d['period']} 期入池，从 1500 起；这一期就能改它的打法")
     mine = {l["id"] for l in lines if l.get("ev") == "receipt" and l.get("player") == st["player"]
             and l.get("period") == st["period"] and l.get("kind") == "update"}
     gated = [l for l in lines if l.get("ev") == "gated" and l.get("receipt") in mine]
@@ -1608,32 +1617,47 @@ def receipt_text(rec: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def admit(subdir: Path, rid: str, pool_dir: Path) -> str:
-    """An accepted new deck enters the pool (pool.enter); the player's member name is kept here, not in the pool."""
+def admit(subdir: Path, rid: str, pool_dir: Path, late: str | None = None) -> str:
+    """An accepted new deck enters the pool (pool.enter); the player's member name is kept here, not in the pool.
+    `late`: Salem's ruling that lets a deck of a period whose decks stayed out (period 4) in afterwards (S46, 11-29:
+    the host names it, e.g. "S46"); it enters as its own period's (pool.enter entry_period), after that period."""
     with _ledger_lock(Path(subdir).resolve()):
-        return _admit(subdir, rid, pool_dir)
+        return _admit(subdir, rid, pool_dir, late)
 
 
-def _admit(subdir: Path, rid: str, pool_dir: Path) -> str:
+def _admit(subdir: Path, rid: str, pool_dir: Path, late: str | None = None) -> str:
     from ladder.pool import Pool
     lines = ledger(subdir)
     rec = next((l for l in lines if l.get("ev") == "receipt" and l["id"] == rid), None)
     if rec is None or rec["verdict"] != "收下" or rec["kind"] != "deck":
         raise SystemExit(f"{rid} 不是收下的新卡组")
     from ladder import special
-    if not special.admits(rec.get("period")):            # period 4 (Salem 11-27): kept out until he decides
-        raise SystemExit(f"{rid} 是第 {rec.get('period')} 期（特殊期）收下的新卡组：这一期的新卡组先不进池子，"
-                         "进不进等 Salem 看了期末结果再定")
     if any(l.get("ev") == "admit" and l.get("receipt") == rid for l in lines):
         raise SystemExit(f"{rid} 已经入池了")
+    kept_out = not special.admits(rec.get("period"))     # period 4 (Salem 11-27): kept out until he decides
+    if kept_out and not late:
+        raise SystemExit(f"{rid} 是第 {rec.get('period')} 期（特殊期）收下的新卡组：这一期的新卡组先不进池子，"
+                         "进不进等 Salem 看了期末结果再定（他定了放哪副，用 --late 写上他那条裁定）")
+    if late and not kept_out:
+        raise SystemExit(f"{rid} 是第 {rec.get('period')} 期收下的，那一期的卡组照常入池，不用 --late")
     meta = json.loads((Path(subdir) / rid / "submission.json").read_text(encoding="utf-8"))
     ids, problems = check_deck(meta["deck"])
     if problems:
         raise SystemExit(f"{rid} 的卡组现在不合法了：{problems}")
     pool = Pool(pool_dir)
-    mid = pool.enter(ids, rec["spec"], rec["player"], deck_code=meta["deck"], note=f"submission {rid}")
+    if late and not rec["period"] < pool.period:
+        raise SystemExit(f"{rid} 是第 {rec['period']} 期的，池子还在第 {pool.period} 期：那一期过了才能补进去")
+    frozen = Path(pool_dir).parent / "frozen" / f"P{pool.period}.json"     # HOST/pool, HOST/frozen (open_period)
+    if late and (frozen.exists() or any(m.period_games for m in pool.active())):
+        # it would be in neither this period's frozen pool nor its field, yet updatable now (entry period earlier) and
+        # marked through the period at its end: only between the close and the opening (S46)
+        raise SystemExit(f"第 {pool.period} 期已经开了（{frozen.name} 已冻结，或这一期天梯打过了）："
+                         "补进来的成员不在这一期的冻结池里；要补，等这一期关了、下一期开之前")
+    mid = pool.enter(ids, rec["spec"], rec["player"], deck_code=meta["deck"], note=f"submission {rid}",
+                     entry_period=rec["period"] if late else None)
     _append(subdir, {"ev": "admit", "receipt": rid, "player": rec["player"], "member": rec["member"], "mid": mid,
-                     "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+                     "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                     **({"late": late, "entry_period": rec["period"], "pool_period": pool.period} if late else {})})
     return mid
 
 
@@ -1793,6 +1817,7 @@ def main(argv=None):
     a.add_argument("subdir")
     a.add_argument("--receipt", required=True)
     a.add_argument("--pool", required=True)
+    a.add_argument("--late", help="Salem's ruling that lets a kept-out special-period deck in afterwards (S46)")
     a = sp.add_parser("gate")
     a.add_argument("subdir")
     a.add_argument("--receipt", required=True)
@@ -1835,7 +1860,7 @@ def main(argv=None):
         print(json.dumps(deliver(Path(args.subdir), Path(args.pool), Path(args.players)), ensure_ascii=False))
         return 0
     if args.cmd == "admit":
-        print(admit(Path(args.subdir), args.receipt, Path(args.pool)))
+        print(admit(Path(args.subdir), args.receipt, Path(args.pool), late=args.late))
         return 0
     if args.cmd == "gate":
         out = gate_update(Path(args.subdir), args.receipt, Path(args.pool), Path(args.frozen), tuple(args.seeds),

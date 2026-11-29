@@ -29,9 +29,11 @@ cards the deck and the blueprint share as multisets of card ids (2 X for 2 Y is 
 refused (public/special-P4.md). Per the spec's flags:
 - "updates": False: no strategy updates this period (merged periods start at period 5). pool.py (locked) still calls
   period 4 merged; takes_updates() here is the rule the submission check, the collector and the opening go by;
-- "admit": False: an accepted deck does not enter the pool (Salem: 「池子先看结果，再评估是否放进去」): no admit,
-  ever, for a receipt of such a period (submit._admit refuses it), and the pool's same-list cap (MAX_PER_LIST) is not
-  checked for it, so the blueprint as given is fine for every player;
+- "admit": False: an accepted deck does not enter the pool (Salem: 「池子先看结果，再评估是否放进去」): submit._admit
+  refuses a receipt of such a period, and the pool's same-list cap (MAX_PER_LIST) is not checked for it, so the
+  blueprint as given is fine for every player. The ones Salem lets in afterwards (S46, 11-29) enter with
+  `submit admit --late S46` in the next period, before it opens, as their own period's (pool.enter entry_period);
+  the cap holds for them then;
 - "eval": "players": the period's evaluation plays the players' members against each other's only (another tool;
   its seed range is "eval_seeds"), never on a frozen pool: no frozen pool is taken for it (freezes_pool()).
 
@@ -328,7 +330,8 @@ def accepted(lines: list, period: int) -> dict:
 
 def held(lines: list, player: str) -> dict:
     """{member name: receipt id}: the player's accepted new decks of a period whose decks stay out of the pool
-    (period 4). Their names are taken (a name is never used twice) though no admit line holds them."""
+    (period 4). Their names are taken (a name is never used twice) though no admit line holds them; the ones Salem
+    let in afterwards (S46, submit.admit --late) have an admit line as well, and are members like any other."""
     return {l["member"]: l["id"] for l in lines
             if l.get("ev") == "receipt" and l.get("kind") == "deck" and l.get("verdict") == "收下"
             and l.get("player") == player and is_special(l.get("period")) and not admits(l["period"])

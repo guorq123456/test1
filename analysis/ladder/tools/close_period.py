@@ -186,7 +186,8 @@ def collected(host: Path, arena: Path, players: Path, period: int, kind: str, ma
     from ladder.special import takes_updates
     subs = host / "subs"
     # a period that takes updates (strategy; from period 5 merged, S35/S36; special period 4 takes none, Salem 11-27)
-    # was collected with its delta and frozen pool; period 4's accepted decks are never admitted (nothing left to admit)
+    # was collected with its delta and frozen pool; period 4's accepted decks are not admitted at its close (some are
+    # let in afterwards by hand, submit admit --late, S46)
     delta = _read(host / "gates" / f"delta-P{period}.json", {}).get("delta") if takes_updates(period) else None
     c = Collector(players, host / "pool", subs, arena, gates="after", frozen=host / "frozen" / f"P{period}.json",
                   delta=delta, gates_out=host / "gates", mask=mask, out=lambda s: None)

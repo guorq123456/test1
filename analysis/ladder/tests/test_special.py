@@ -374,3 +374,86 @@ def test_a_blueprint_deck_is_received_and_kept_out_of_the_pool(p4, tmp_path):
         submit.admit(subs, rec["id"], p4.dir)
     assert not [l for l in submit.ledger(subs) if l.get("ev") == "admit"]
     assert special.accepted(submit.ledger(subs), 4) == {"astra": {FOREST: submit.ledger(subs)[0]}}
+
+
+def _p4_deck_on_disk(subs, i, player, name, member, ids, period=4):
+    """An accepted period-4 deck as receive leaves it: the receipt line and its submission.json (the deck code)."""
+    from svsim.cards.decks import to_hash
+    from svsim.cards.pool import card
+    rec = dict(p4_receipt(i, player, name, member, period=period), spec="bot:mcts:100+plan", time="t", version="v",
+               reasons=[], warnings=[], checks=[])
+    submit._append(subs, rec)
+    (subs / rec["id"]).mkdir(parents=True, exist_ok=True)
+    (subs / rec["id"] / "submission.json").write_text(
+        json.dumps({"type": "新卡组", "member": member, "deck": to_hash([card(c) for c in ids])}), encoding="utf-8")
+    return rec["id"]
+
+
+def test_a_kept_out_period_4_deck_enters_later_as_period_4s(p4, tmp_path):
+    """S46 (Salem 11-29): accepted period-4 decks enter in period 5 as period 4's (pool.enter entry_period): no
+    period-5 slot used, an update allowed in period 5, protected until period 5 ends; only with --late, only after
+    period 4; the list cap of 2 still holds; the player is told about their own and nobody else's."""
+    subs = tmp_path / "subs"
+    forest, dragon = special.blueprints(4)[FOREST]["ids"], changed(DRAGON, 3)
+    a = _p4_deck_on_disk(subs, 1, "fable", FOREST, "妖一", forest)
+    b = _p4_deck_on_disk(subs, 2, "opus", FOREST, "妖二", forest)
+    c = _p4_deck_on_disk(subs, 3, "fable", DRAGON, "龙一", dragon)
+    with pytest.raises(SystemExit, match="那一期过了才能补进去"):
+        submit.admit(subs, a, p4.dir, late="S46")                            # still period 4
+    p4.advance(force="test")                                                  # period 5: merged
+    with pytest.raises(SystemExit, match="先不进池子"):
+        submit.admit(subs, a, p4.dir)                                         # not without Salem's ruling
+    ma, mb, mc = (submit.admit(subs, r, p4.dir, late="S46") for r in (a, b, c))
+    pool = Pool(p4.dir)
+    assert pool.period == 5
+    assert [(pool.members[m].entry_period, pool.members[m].cr) for m in (ma, mb, mc)] == [(4, 1500)] * 3
+    for again in ("S46", None):
+        with pytest.raises(SystemExit, match="已经入池了"):
+            submit.admit(subs, a, p4.dir, late=again)
+    adm = [l for l in submit.ledger(subs) if l.get("ev") == "admit"]
+    assert [(l["receipt"], l["late"], l["entry_period"], l["pool_period"]) for l in adm] == \
+        [(a, "S46", 4, 5), (b, "S46", 4, 5), (c, "S46", 4, 5)]
+    d = _p4_deck_on_disk(subs, 4, "sol", FOREST, "妖三", forest)              # a third with that list: full
+    from ladder.pool import ListFull
+    with pytest.raises(ListFull):
+        submit.admit(subs, d, p4.dir, late="S46")
+    # not once period 5 is open: frozen (open_period), or the ladder played in it
+    f = _p4_deck_on_disk(subs, 6, "astra", DRAGON, "龙二", changed(DRAGON, 2))
+    (tmp_path / "frozen").mkdir()
+    (tmp_path / "frozen" / "P5.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="第 5 期已经开了"):
+        submit.admit(subs, f, p4.dir, late="S46")
+    (tmp_path / "frozen" / "P5.json").unlink()
+    played = Pool(p4.dir)
+    played.members[ma].period_games = 1                                        # as if the ladder played this period
+    from unittest import mock
+    import ladder.pool as LP
+    with mock.patch.object(LP, "Pool", lambda d: played), pytest.raises(SystemExit, match="第 5 期已经开了"):
+        submit.admit(subs, f, p4.dir, late="S46")
+    pool = Pool(p4.dir)
+    assert not any(l.get("receipt") == f for l in submit.ledger(subs) if l.get("ev") == "admit")
+    # period 5's own slots are untouched: fable may still enter a forest deck of period 5
+    pool.enter(changed(FOREST, 2), "bot:mcts:100+plan", "fable")
+    with pytest.raises(Exception, match="one per class"):
+        pool.enter(changed(FOREST, 3), "bot:mcts:100+plan", "fable")          # ... one, as always
+    # an update to a late member is allowed in period 5 (it is not this period's entry)
+    lines = submit.ledger(subs)
+    problems, info = submit.check_slots({"kind": "update", "meta": {"member": "妖一"}}, "fable", pool, lines)
+    assert problems == [] and info["mid"] == ma
+    assert pool.update(ma, "bot:mcts:200+plan", gate="G-1") == 2
+    # status: the player's own late decks, nobody else's
+    st = submit.status(subs, p4.dir, "fable")
+    assert [x["member"] for x in st["late"]] == ["妖一", "龙一"]
+    text = submit.status_text(st, submit.ledger(subs))
+    assert "第 4 期收下、当时没进池子的 妖一（S-0001）：Salem 后来定了放进池子，按第 4 期入池" in text
+    assert "妖二" not in text and "opus" not in text
+    assert "late" not in submit.status(subs, p4.dir, "sol")
+    # protected until period 5 ends, like any period-4 entrant
+    pool = Pool(p4.dir)
+    pool.advance(force="test")
+    assert not pool.members[mb].protected and not pool.members[mc].protected
+    assert "late" not in submit.status(subs, p4.dir, "fable")                 # told in period 5 only
+    # --late on a deck of a period that admits as usual is refused
+    e = _p4_deck_on_disk(subs, 5, "astra", HAVEN, "兔一", special.blueprints(4)[HAVEN]["ids"], period=5)
+    with pytest.raises(SystemExit, match="不用 --late"):
+        submit.admit(subs, e, p4.dir, late="S46")
