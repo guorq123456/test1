@@ -433,11 +433,16 @@ def _end_turn(state: GameState) -> None:
 
 
 def _play(state: GameState, action: PlayCard) -> None:
-    """Order: the card's own ability, then cards reacting to "you played a card"
-    (leader area before field), then reactions to a follower entering the field.
+    """Order: the card's own abilities first -- its Fanfare (a spell: its effect),
+    then a follower's own "when this follower enters the field" -- then cards
+    reacting to "you played a card" (leader area before field), then other cards
+    reacting to a follower entering the field. Ruled by Salem 2026-12-01: an
+    Inquiring Mischief played with World of Games on the field counts the WoG
+    before WoG advances (「入场曲全部都是最早结算的」, docs/rulings.md R-15).
     Reactions are queued when the card is played, so cards that appear while it
     resolves don't react to it (confirmed: a flag summoned by L'Age d'Or isn't
-    advanced by that L'Age d'Or)."""
+    advanced by that L'Age d'Or); a follower summoned by the Fanfare queues its
+    own "when this enters" then, after them."""
     p = state.players[state.active]
     card = state.in_hand(p.index, action.uid)
     form = play_form(p, card)
@@ -460,9 +465,14 @@ def _play(state: GameState, action: PlayCard) -> None:
     if not (card.defn.is_follower and fanfare_suppressed(p)):
         E.enqueue(state, "fanfare", card, p.index, script=form.script, **choices)
     E.enter_field(state, card, count_rally=False, notify=False)
+    # E.notify_entered split around the "you played a card" reactions: its own "when
+    # this enters" goes with its own Fanfare, the others' "whenever ... enters" after.
+    if card.defn.is_follower:
+        E.enqueue(state, "on_enter", card, card.owner)
     E.emit(state, "on_play", player=p.index, exclude=card, **played)
     if card.defn.is_follower:
-        E.notify_entered(state, card)
+        E.emit(state, "on_ally_enter", player=card.owner, exclude=card, other=card)
+        E.emit(state, "on_enemy_enter", player=1 - card.owner, other=card)
     resolve_queue(state)
     if card.defn.is_follower:
         p.rally += 1                   # a follower doesn't count toward its own Fanfare's Rally
