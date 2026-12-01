@@ -28,7 +28,7 @@ python3 build_site.py          # 生成交互页面 site/index.html
 | OCC 月赛 2021.05 – 2024.11（同月的资格赛 A/B + Top 8 合并成一站；2024 年 4–8 月只有 Top 8） | Challonge | ✅ 已收录，类别 `official` |
 | OCC #1 – #11 Top 8（2020.06 – 2021.04，共 86 场；另补 2 场 Challonge 缺的季军赛） | 社区 OCC 战绩表（Google Sheets） | ✅ `import_occ_sheet.py` → `data/occ_sheet_matches.csv`，与 Challonge 重叠的 311 场全部一致 |
 | OCC Ultimate I – III（2023，8 人邀请赛） | Challonge | ✅ 已收录，类别 `official` |
-| KARDS 世界赛 2023（128 人小组赛 + 32 强双败）、2024（16 强单败；128 人瑞士轮在 Battlefy，未公开列出）、2025（16 人双败） | Challonge + Battlefy | ✅ 已收录，类别 `official` |
+| KARDS 世界赛 2023（128 人小组赛 + 32 强双败）、2024（16 强单败；128 人瑞士轮在 Battlefy，未公开列出）、2025（16 人双败）、2026（16 人双败，Bo5 带 ban） | Challonge + Battlefy | ✅ 已收录，类别 `official` |
 | 2021–2023 世界赛前 4 名线下总决赛（18 场） | 官方新闻 | ✅ 人工补录（`data/manual_matches.csv`） |
 | 2025 年 4 个扩展赛（Blood & Iron、United Front、Naval Warfare、Air Supremacy，各含 Top 8） | Challonge | ✅ 已收录，类别 `official` |
 | 2026 年冬、春、夏、秋季赛（各含 Top 8） | Challonge | ✅ 已收录，类别 `official` |
@@ -37,7 +37,7 @@ python3 build_site.py          # 生成交互页面 site/index.html
 
 `data/challonge_events.csv` 是 kards_esports 账号下的全部 139 个 Challonge 对阵表。
 
-默认计入官方赛事（`official`）和 Open 的正赛阶段（`open_main`，`normalize.py` 按阶段名把 Open 的 16 强 / 8 强 / 淘汰赛单独归类，共 214 场）：85 站、3669 场计分对局（含 18 场人工补录的总决赛）。Open 正赛是打赢预选的选手之间的比赛，加入后样本外预测不变、当前榜不变，2021–22 年老将的巅峰排序更合理（`open16_exp.py`）。
+默认计入官方赛事（`official`）和 Open 的正赛阶段（`open_main`，`normalize.py` 按阶段名把 Open 的 16 强 / 8 强 / 淘汰赛单独归类，共 214 场）：86 站、3700 场计分对局（含 18 场人工补录的总决赛）。Open 正赛是打赢预选的选手之间的比赛，加入后样本外预测不变、当前榜不变，2021–22 年老将的巅峰排序更合理（`open16_exp.py`）。
 KARDS Open 没有报名门槛、不在电竞计划内，新人和弱选手多，单独作为噪音来源检验过（`open_exp.py`，结果在 `data/open_exp_results.txt`）：
 把 Open 降权到 0.5 对官方对局的预测最好，完全去掉与不降权差不多；按项目决定完全去掉，换来只反映官方赛事的平滑走势，代价是 2021 年 5 月之前没有分数。
 `python3 bt.py --categories open,open_special,official --open-weight 0.5` 可以加回 Open。
@@ -69,7 +69,7 @@ KARDS Open 没有报名门槛、不在电竞计划内，新人和弱选手多，
 - BT 分 = 1500 + β × 400 / ln 10
 
 半衰期和先验由 `evaluate.py` 挑出：用每站赛前的分数预测该站胜负，
-3646 场样本外对局上 log loss 0.685（抛硬币为 0.693），准确率约 54%：官方赛事选手水平接近，本来就难预测。
+3677 场样本外对局上 log loss 0.685（抛硬币为 0.693），准确率约 54%：官方赛事选手水平接近，本来就难预测。
 半衰期 240 天与 365 天相同（0.6907），120 天更差（0.6921）；先验 0.4–0.6 都比 0.8 好（0.687 vs 0.691），取 0.4。
 （含 Open 数据时为 0.674 / 58%，主要因为 Open 里强弱悬殊的对局容易猜。）赛事分级加权已检验：数据不支持（越重要的比赛结果反而越接近五五开），不采纳。
 

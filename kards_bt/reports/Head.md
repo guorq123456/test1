@@ -344,7 +344,7 @@
 | Qualifier 1 | Darjeeling | 1409（新人） | 67% | 胜 2-1 |
 | Qualifier 2 | Rara88 | 1490 | 56% | 胜 2-0 |
 | Qualifier 3 | 青柠梦 | 1479 | 58% | 负 0-2 |
-| Qualifier 4 | 禁忌之门 | 1478 | 58% | 胜 2-1 |
+| Qualifier 4 | 禁忌之门 (Taboo) | 1478 | 58% | 胜 2-1 |
 | Qualifier 5 | 赫宝赫宝我爱你 | 1409（新人） | 67% | 负 1-2 |
 | Top 8 1 | Spoker | 1545 | 48% | 负 0-2 |
 
