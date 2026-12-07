@@ -4,7 +4,8 @@ that later changes to the trigger order (R-15, 2026-12-07) can't move it.
 - R-18: at the end of your turn, your Crest: Erralde heals your leader (Executor of the Vow then destroys a random
   enemy follower) and the opponent's Crest: Lilanthim summons an evolved Lilanthim. In the game Lilanthim is
   destroyed: the Executor's reaction goes to the back of the queue, behind the opponent's crest, so Lilanthim is
-  already on the field when it resolves. Which crest came first doesn't matter.
+  already on the field when it resolves. In svsim the turn player's turn-end crests queue before the opponent's
+  whichever was added first (engine._end_turn); the loop below pins that.
 - C-13: super-evolving Roughwater First Mate with 8 cards in hand: the Gilded Blade (黄金短剑, 0) is added first and stays,
   the Gilded Necklace has no room and is destroyed ("这个没问题")."""
 from svsim.cards import demo, haven, rune, sword
@@ -21,7 +22,7 @@ def _erralde_vs_lilanthim(opponent_crest_first):
     state = start(first=0, seed=SEED)
     me, opp = state.players
     me.leader_hp = 15
-    put(state, 0, haven.EXECUTOR_OF_THE_VOW)     # base cost 6: the crest's condition holds; Fanfare heals (hp 17)
+    put(state, 0, haven.EXECUTOR_OF_THE_VOW)     # cost 7: Erralde's "base cost 6 or more" holds; put() summons, no Fanfare
     resolve_queue(state)
     if opponent_crest_first:
         E.add_to_leader_area(state, 1, rune.LILANTHIM_CREST)

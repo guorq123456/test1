@@ -2,7 +2,7 @@
 这个是老鼠先，入场曲全部都是最早结算的」. When a follower is played, its own Fanfare and then its own "when this
 follower enters the field" resolve before the leader-area and field cards that react to "you played a card"
 (World of Games advancing its count); other cards' "whenever a follower enters" stay after those.
-Followers summoned onto the field and spells keep their order (the last four tests)."""
+Followers summoned onto the field, a played follower's Fanfare and spells keep their order (the last four tests)."""
 from svsim.cards import demo, forest, haven, neutral, portal
 from svsim.core import effects as E
 from svsim.core.actions import PlayCard
