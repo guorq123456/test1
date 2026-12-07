@@ -23,6 +23,8 @@ import subprocess
 import sys
 import time
 
+import fastfit                                   # beside this file
+
 HEROES = {"forest": ("bot/T1-FOREST-1", 86960000), "sword": ("bot/T1-SWORD-1", 87020000),
           "dragon": ("bot/T3-DRAGON-1", 87080000), "abyss": ("bot/T1-ABYSS-1", 87140000),
           "forest2": ("bot/T3-FOREST-2", 87240000),     # the bot's combo elf (WGP comparison report 2026-11-15, section 7)
@@ -66,11 +68,12 @@ def say(s):
 
 
 def run(args, out=None):
-    say(" ".join(args))
+    cmd = fastfit.command(args)                  # PILOT_FAST: the two fits through analysis/scaling/fastgrads.py
+    say(" ".join(cmd[1:]))
     if DRY:
         return
     f = open(out, "w", encoding="utf-8") if out else LOG  # noqa: SIM115
-    r = subprocess.run([sys.executable] + args, stdout=f, stderr=subprocess.STDOUT, env=ENV, check=False)
+    r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=ENV, check=False)
     if out:
         f.close()
     if r.returncode:

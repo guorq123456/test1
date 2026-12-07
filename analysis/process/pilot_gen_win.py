@@ -1,6 +1,8 @@
 """One pilot generation g1 for a bot hero, as migration/builder/scripts/pilot-gen.sh, for Windows.
 Usage: py pilot_gen_win.py HERO NAME BASE WORKERS   (run from the repo root; resumable)"""
 import glob, os, re, subprocess, sys, shutil, time
+
+import fastfit                                   # beside this file
 HERO, NAME, BASE, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 DRY = len(sys.argv) > 5
 if os.name == "nt":
@@ -28,11 +30,12 @@ def say(s):
 
 
 def run(args, out=None):
-    say(" ".join(args))
+    cmd = fastfit.command(args)                  # PILOT_FAST: the two fits through analysis/scaling/fastgrads.py
+    say(" ".join(cmd[1:]))
     if DRY:
         return
     f = open(out, "w", encoding="utf-8") if out else LOG
-    r = subprocess.run([sys.executable] + args, stdout=f, stderr=subprocess.STDOUT, env=ENV)
+    r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=ENV)
     if out:
         f.close()
     if r.returncode:
