@@ -135,11 +135,16 @@ def test_arms_are_checked(tmp_path, monkeypatch):
 
 
 def _host(tmp_path):
+    """Seven members the prior never saw: two baselines (period 0) and five of a player "p1" (period 1, one a class),
+    all on the default strategy; period 5, this tree's environment."""
     host = tmp_path / "host"
     pool = Pool.create(host / "pool", seeds=(99001460, 99001470), rng_seed=1)
-    for code in OPPONENTS:                                                     # seven members the prior never saw
+    for code in OPPONENTS[:2]:
         pool.enter(check_deck(code)[0], P.DEFAULT, "baseline")
-    for k in range(5):                                                         # period 5: this tree's environment
+    pool.advance(force="test: period 1")
+    for code in OPPONENTS[2:]:
+        pool.enter(check_deck(code)[0], P.DEFAULT, "p1")
+    for k in range(1, 5):
         pool.advance(force=f"test: period {k + 1}")
     (host / "subs" / "code").mkdir(parents=True)
     return host
@@ -209,3 +214,85 @@ def test_against_the_frozen_pool_through_the_referee(tmp_path, monkeypatch, pref
     with pytest.raises(P.PilotPoolError, match="接不上"):                    # the core setting is kept
         P.run(_arms(tmp_path, arms), out, host, allow_stale=True, **dict(kw, mask=0b111))
     shutil.rmtree(out)
+
+
+def test_the_opponents_are_cut_on_the_frozen_cr():
+    """The rules on a made-up frozen pool: baseline members (owner "baseline") in classes 1 and 2."""
+    def m(mid, craft, cr):
+        return {"mid": mid, "craft": craft, "cr": cr}
+    members = [m("b1", 1, 1400), m("b2", 2, 1600), m("x1", 1, 1450), m("x2", 1, 1390), m("x3", 2, 1550),
+               m("x4", 3, 1640), m("x5", 3, 1450), m("y1", 2, 1620), m("y2", 3, 1300), m("y3", 1, 1500)]
+    owner = {"b1": "baseline", "b2": "baseline", "x1": "p1", "x2": "p1", "x3": "p1", "x4": "p1", "x5": "p1",
+             "y1": "p2", "y2": "p2", "y3": "p2"}
+    keep = lambda rule: P.select(members, owner, rule)[0]                      # noqa: E731
+    assert keep("all") == [x["mid"] for x in members]
+    assert keep("baseline-mean") == ["b1", "b2", "x3", "x4", "y1", "y3"]       # >= 1500 (a tie stays), both baselines
+    assert keep("baseline-min") == ["b1", "b2", "x1", "x3", "x4", "x5", "y1", "y3"]  # >= 1400
+    assert keep("owners-baseline-mean") == ["b1", "b2"]                        # p1 1496, p2 1473: both under 1500
+    assert keep("craft-baseline:all") == ["b1", "b2", "x1", "x4", "x5", "y1", "y2", "y3"]
+    assert keep("craft-baseline:mean") == ["b1", "b2", "x1", "x4", "y1", "y3"]
+    assert keep("craft-baseline:drop") == ["b1", "b2", "x1", "y1", "y3"]
+    with pytest.raises(P.PilotPoolError, match="不认识"):
+        keep("below-baseline")
+    with pytest.raises(P.PilotPoolError, match="没有 baseline"):
+        P.select(members, {k: "p1" for k in owner}, "baseline-min")
+
+
+def test_a_cut_pool_is_what_the_evaluator_plays(tmp_path, monkeypatch):
+    """A list of member ids (saved with a BOM, named after what it holds): frozen.json holds only them (the
+    evaluator's hash formula), the evaluator plays only them and its mu is theirs; the same cut reads back, another
+    is refused; the summary gives counts only (not the list's name or fingerprint) and splits the games by opponent
+    group; a cut leaving one to four players' members is refused; a bad rule is refused before anything is written."""
+    import hashlib
+    from ladder.evaluator import Candidate, Evaluation, freeze
+    host = _host(tmp_path)
+    monkeypatch.setattr(P, "SPAN", 10)
+    kw = dict(workers=2, games=2, tail=1, repeats=2, log=lambda *_: None)
+    whole = freeze(host / "pool")
+    owner = {mid: m.owner for mid, m in Pool(host / "pool").members.items()}
+    kept = [x["mid"] for x in whole["members"] if owner[x["mid"]] == "baseline"]
+    player = next(x["mid"] for x in whole["members"] if owner[x["mid"]] != "baseline")
+    assert len(kept) == 2
+    arms = [{"label": "sword-default", "deck": SWORD, "strategy": P.DEFAULT, "seeds": [97199920, 97199930],
+             "ref": None}]
+    for rule, msg in (("nope", "不认识"), ("file:", "路径"), (f"file:{tmp_path / 'none.txt'}", "读不了")):
+        with pytest.raises(P.PilotPoolError, match=msg):
+            P.run(_arms(tmp_path, arms), tmp_path / "early", host, opponents=rule, **kw)
+        assert not (tmp_path / "early").exists()
+    bad = tmp_path / "bad.txt"
+    bad.write_text("m9999\n", encoding="utf-8")
+    with pytest.raises(P.PilotPoolError, match="不在冻结池里"):
+        P.run(_arms(tmp_path, arms), tmp_path / "bad-out", host, opponents=f"file:{bad}", **kw)
+    assert not (tmp_path / "bad-out" / "frozen-full.json").exists()
+    few = tmp_path / "few.txt"
+    few.write_text("\n".join(kept + [player]) + "\n", encoding="utf-8")
+    with pytest.raises(P.PilotPoolError, match="选手成员"):                  # one player's member: its own result
+        P.run(_arms(tmp_path, arms), tmp_path / "few-out", host, opponents=f"file:{few}", **kw)
+    lst = tmp_path / f"alice-{kept[0]}.txt"
+    lst.write_text("\ufeff# two of seven\n" + "\n".join(f"{k}  # kept" for k in reversed(kept)) + "\n",
+                   encoding="utf-8")
+    out = tmp_path / "out"
+    res = P.run(_arms(tmp_path, arms), out, host, expect_hash=whole["hash"], opponents=f"file:{lst}", **kw)
+    fz = json.loads((out / "frozen.json").read_text(encoding="utf-8"))
+    assert [x["mid"] for x in fz["members"]] == kept and res["members"] == 2
+    assert fz["hash"] == hashlib.sha256(json.dumps(fz["members"], sort_keys=True).encode()).hexdigest()[:16]
+    cut = res["opponents"]
+    assert cut["full_hash"] == whole["hash"] and cut["full_members"] == 7 and cut["baselines"] == 2
+    assert cut["reach"] == [min(x["cr"] for x in fz["members"]) - 200, max(x["cr"] for x in fz["members"]) + 200]
+    games = [json.loads(l) for l in (out / "sword-default" / "games.jsonl").read_text(encoding="utf-8").splitlines()
+             if l.strip()]
+    played = {g["labels"]["opponent"] for g in games}
+    assert played and played <= set(kept)
+    split = res["arms"][0]["split"]
+    assert split["players"]["games"] == 0
+    assert split["baseline"]["games"] == sum(1 for g in games if g.get("winner") in (0, 1))
+    ev = Evaluation(out / "frozen.json", tmp_path / "probe", Candidate("probe", 2, [], P.DEFAULT), (0, 10))
+    assert ev.mu == sum(x["cr"] for x in fz["members"]) / 2
+    text = (out / "summary.md").read_text(encoding="utf-8")
+    assert "留下 2 个" in text and "一份成员名单" in text and "baseline 2 个" in text and "对 baseline" in text
+    for secret in [lst.name, "alice", P.sha256(lst)[:16], *kept]:
+        assert secret not in text, secret
+    again = P.run(_arms(tmp_path, arms), out, host, opponents=f"file:{lst}", **kw)   # the same cut: read back
+    assert again["arms"][0]["rel_cr"] == res["arms"][0]["rel_cr"]
+    with pytest.raises(P.PilotPoolError, match="另一次评测的对手"):
+        P.run(_arms(tmp_path, arms), out, host, opponents="all", **kw)
