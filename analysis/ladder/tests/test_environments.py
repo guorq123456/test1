@@ -17,7 +17,8 @@ def test_this_tree_is_a_known_environment():
     assert got in {e["fingerprint"] for e in E.ENVS}, got
     assert E.env_of(0)["name"] == E.env_of(1)["name"] == "base-2026-11-21"
     assert E.env_of(2)["name"] == "patch-2026-11-26"
-    assert E.env_of(3)["name"] == E.env_of(9)["name"] == "search-2026-11-25"          # S32
+    assert E.env_of(3)["name"] == E.env_of(4)["name"] == "search-2026-11-25"          # S32
+    assert E.env_of(5)["name"] == E.env_of(9)["name"] == "order-2026-12-07"           # S47
     for e in E.ENVS:
         if e.get("notes"):
             assert (E.REPO / e["notes"]).is_file()
@@ -64,8 +65,11 @@ def test_the_seal_is_taken_once_at_the_first_period_of_an_environment(tmp_path):
     assert E.seal(host, 2) is None and E.seal(host, 4) is None
     assert len(json.loads((host / "audit" / "sealed.json").read_text(encoding="utf-8"))) == 1
     s3 = E.seal(host, 3)                                 # S32: the next environment seals again, once
-    assert s3["env"] == "search-2026-11-25" and E.seal(host, 3) is None
+    assert s3["env"] == "search-2026-11-25" and E.seal(host, 3) is None and E.seal(host, 4) is None
     assert len(json.loads((host / "audit" / "sealed.json").read_text(encoding="utf-8"))) == 2
+    s5 = E.seal(host, 5)                                 # S47: and the one after it
+    assert s5["env"] == "order-2026-12-07" and E.seal(host, 5) is None and E.seal(host, 6) is None
+    assert len(json.loads((host / "audit" / "sealed.json").read_text(encoding="utf-8"))) == 3
 
 
 def test_only_what_was_written_after_the_seal_is_replayed(tmp_path):

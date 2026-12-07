@@ -32,6 +32,9 @@ ENVS = [
      "what": "the balance patch announced 11-24 for the 11-26 maintenance: six cards (S25: from period 2)"},
     {"from": 3, "name": "search-2026-11-25", "fingerprint": "5c3272f72c72c9c7", "notes": "docs/search-2026-11-25.md",
      "what": "the public search keys one's own hand cards by their state too (S32, LD-82: from period 3)"},
+    {"from": 5, "name": "order-2026-12-07", "fingerprint": "b1ba77a1bc2b6f96", "notes": "docs/order-2026-12-07.md",
+     "what": "a played follower's own 'when this enters' before the 'you played a card' reactions (R-15; S47, "
+             "LD-116: from period 5)"},
 ]
 
 
