@@ -10,7 +10,7 @@ played card is counted, hence the `+ 1` in `_combo_on_play`.
 from svsim.cards import common
 from svsim.cards.pool import card
 from svsim.core import effects as E
-from svsim.cards.neutral import DIVINE_EVIDENCE
+from svsim.cards.neutral import DIVINE_EVIDENCE, WORLD_OF_GAMES
 from svsim.core.enums import Craft, Keyword
 from svsim.core.script import CardScript, Target, TargetSpec, register
 from svsim.core.state import FIELD_LIMIT
@@ -364,6 +364,11 @@ class NaturalReincarnation(CardScript):
 class InquiringMischief(CardScript):
     """When this follower enters the field, if there are at least 2 other 1-base-cost
     allied cards on the field, give it +2/+1. Rush."""
+
+    # Ruled by Salem 2026-12-02 (docs/rulings.md R-16): 「好奇的老鼠结算全部早于大游戏世界」. However it enters
+    # (summoned by a Fanfare or a spell too), its "when this enters" goes ahead of a World of Games advance
+    # already queued, so it still counts that World of Games. Played, it is first anyway (engine._play, R-15).
+    goes_before = (("on_enter", WORLD_OF_GAMES.card_id, "on_play"),)
 
     def on_enter(self, ctx):
         if _one_cost_allies(ctx, exclude=ctx.source) >= 2:

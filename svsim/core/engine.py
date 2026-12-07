@@ -19,7 +19,7 @@ from .actions import Action, Attack, EndTurn, Engage, Evolve, Fuse, Mulligan, Pl
 from .carddef import CardDef
 from .enums import DRAW, Keyword, Phase
 from .script import (INVOKERS, LISTEN_IN_HAND, CardScript, Ctx, Target, TargetSpec, Trigger, prop,
-                     script_for)
+                     script_for, scripts_of)
 from .state import (DESTROYED, FIELD_LIMIT, MAX_PP, CardInstance, GameState, PlayerState,
                     leader_of, leader_uid)
 
@@ -309,8 +309,10 @@ def apply(state: GameState, action: Action) -> None:
 
 def resolve_queue(state: GameState) -> None:
     """Resolve queued triggers first in, first out. Triggers queued while resolving
-    go to the back. A trigger fizzles if its source is no longer where it was
-    (in play, in hand, ...); Last Words, spells and "when discarded" always resolve."""
+    go to the back, except an Inquiring Mischief's "when this enters", which goes ahead of
+    a pending World of Games advance (CardScript.goes_before, docs/rulings.md R-16). A
+    trigger fizzles if its source is no longer where it was (in play, in hand, ...); Last
+    Words, spells and "when discarded" always resolve."""
     while state.queue and state.winner is None:
         trigger = state.queue.popleft()
         if not state.in_zone(trigger.ctx.source, trigger.zone):
@@ -385,16 +387,15 @@ def _start_turn(state: GameState) -> None:
     p.combo = 0
     for card in p.field:
         card.attacks_made = 0
-    for card in p.leader_area + p.field:          # leader area first, then field; oldest first
-        if card.countdown is not None:
-            card.countdown -= 1
-            if card.countdown <= 0:
-                # Its start-of-turn ability still activates on the turn the count reaches 0
-                # (confirmed by Salem for Crest: Slaus): queued first, then the card goes.
-                E.enqueue(state, "on_turn_start", card, p.index, zone=None)
-                E.destroy(state, card, by_ability=False)
-                continue
-        E.enqueue(state, "on_turn_start", card, p.index)
+    for card in list(p.leader_area):              # leader area first, then field; oldest first
+        _count_down(state, p, card)
+    field = list(p.field)
+    _resolve_before_expiry(state, p)
+    if state.winner is not None:
+        return
+    for card in field:
+        if any(c is card for c in p.field):        # not one that left while those resolved
+            _count_down(state, p, card)
     for card in [c for c in p.hand if c.defn.card_id in LISTEN_IN_HAND]:
         E.enqueue(state, "on_turn_start", card, p.index, zone="hand")
     _turn_hooks(state, "on_opponent_turn_start", other)
@@ -402,6 +403,33 @@ def _start_turn(state: GameState) -> None:
     resolve_queue(state)
     E.draw(state, p.index)
     resolve_queue(state)
+
+
+def _count_down(state: GameState, p: PlayerState, card: CardInstance) -> None:
+    """One card of the turn player's leader area or field at the start of the turn: its count goes down (at 0 the
+    card goes) and its start-of-turn ability is queued."""
+    if card.countdown is not None:
+        card.countdown -= 1
+        if card.countdown <= 0:
+            # Its start-of-turn ability still activates on the turn the count reaches 0
+            # (confirmed by Salem for Crest: Slaus): queued first, then the card goes.
+            E.enqueue(state, "on_turn_start", card, p.index, zone=None)
+            E.destroy(state, card, by_ability=False)
+            return
+    E.enqueue(state, "on_turn_start", card, p.index)
+
+
+def _resolve_before_expiry(state: GameState, p: PlayerState) -> None:
+    """Between the leader area and the field at the start of the turn. When a field card whose script names triggers
+    in before_expiry is about to count down to 0 and one of those triggers is pending, the queue resolves now, in its
+    own order and all of it (the leader area's start-of-turn abilities and everything they bring about), before the
+    field counts down. Ruled by Salem 2026-12-02 (docs/rulings.md R-17): on a turn a World of Games counts down to 0,
+    Crest: Untamed Testimony summons its Inquiring Mischief, and the Mischief's own "when this enters" resolves,
+    while that World of Games (and every other card on the field) is still there."""
+    if any(c.countdown is not None and c.countdown <= 1 and any(
+            t.ctx.source is not None and (t.ctx.source.defn.card_id, t.hook) in s.before_expiry
+            for s in scripts_of(c) if s.before_expiry for t in state.queue) for c in p.field):
+        resolve_queue(state)
 
 
 def _end_turn(state: GameState) -> None:
@@ -442,7 +470,9 @@ def _play(state: GameState, action: PlayCard) -> None:
     Reactions are queued when the card is played, so cards that appear while it
     resolves don't react to it (confirmed: a flag summoned by L'Age d'Or isn't
     advanced by that L'Age d'Or); a follower summoned by the Fanfare queues its
-    own "when this enters" then, after them."""
+    own "when this enters" then, after them -- except an Inquiring Mischief, whose
+    "when this enters" goes ahead of a pending World of Games advance (ruled by
+    Salem 2026-12-02, docs/rulings.md R-16; CardScript.goes_before)."""
     p = state.players[state.active]
     card = state.in_hand(p.index, action.uid)
     form = play_form(p, card)

@@ -18,16 +18,25 @@ def test_this_tree_is_a_known_environment():
     assert E.env_of(0)["name"] == E.env_of(1)["name"] == "base-2026-11-21"
     assert E.env_of(2)["name"] == "patch-2026-11-26"
     assert E.env_of(3)["name"] == E.env_of(4)["name"] == "search-2026-11-25"          # S32
-    assert E.env_of(5)["name"] == E.env_of(9)["name"] == "order-2026-12-07"           # S47
-    for e in E.ENVS:
+    assert E.env_of(5)["name"] == E.env_of(9)["name"] == "order-2026-12-07b"          # S47, S48
+    for e in E.ENVS + E.WITHDRAWN:
         if e.get("notes"):
             assert (E.REPO / e["notes"]).is_file()
+    assert not {e["fingerprint"] for e in E.ENVS} & {e["fingerprint"] for e in E.WITHDRAWN}
 
 
 def test_another_simulator_is_refused(monkeypatch):
     monkeypatch.setattr(E, "fingerprint", lambda root=E.REPO: "0000000000000000")
     with pytest.raises(SystemExit, match="没登记过的"):
         E.check(2)
+
+
+def test_a_withdrawn_simulator_is_refused_by_name(monkeypatch):
+    """order-2026-12-07 (S47 alone) was replaced before period 5 opened (S48): its code plays no period."""
+    monkeypatch.setattr(E, "fingerprint", lambda root=E.REPO: "b1ba77a1bc2b6f96")
+    for period in (4, 5, 9):
+        with pytest.raises(SystemExit, match="撤下的 order-2026-12-07（b1ba77a1bc2b6f96）"):
+            E.check(period)
 
 
 def test_crlf_text_reads_as_lf(tmp_path):
@@ -68,7 +77,7 @@ def test_the_seal_is_taken_once_at_the_first_period_of_an_environment(tmp_path):
     assert s3["env"] == "search-2026-11-25" and E.seal(host, 3) is None and E.seal(host, 4) is None
     assert len(json.loads((host / "audit" / "sealed.json").read_text(encoding="utf-8"))) == 2
     s5 = E.seal(host, 5)                                 # S47: and the one after it
-    assert s5["env"] == "order-2026-12-07" and E.seal(host, 5) is None and E.seal(host, 6) is None
+    assert s5["env"] == "order-2026-12-07b" and E.seal(host, 5) is None and E.seal(host, 6) is None
     assert len(json.loads((host / "audit" / "sealed.json").read_text(encoding="utf-8"))) == 3
 
 

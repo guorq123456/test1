@@ -190,7 +190,7 @@ def test_against_the_frozen_pool_through_the_referee(tmp_path, monkeypatch, pref
     from ladder.evaluator import freeze
     res = P.run(_arms(tmp_path, arms), out, host, arena=tmp_path / "arena", allow_stale=True,
                 expect_hash=freeze(host / "pool")["hash"], **kw)
-    assert res["period"] == 5 and res["members"] == 7 and res["environment"] == "order-2026-12-07"
+    assert res["period"] == 5 and res["members"] == 7 and res["environment"] == "order-2026-12-07b"
     by = {a["label"]: a for a in res["arms"]}
     for a in by.values():
         assert a["tally"]["void"] == 0, a["results"]                           # nothing voided by the tripwire

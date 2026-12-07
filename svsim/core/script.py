@@ -118,6 +118,12 @@ class CardScript:
     ignores_ward: bool = False           # "Ignores Ward": can attack past enemy Ward
     suppresses_fanfare: bool = False     # in play: allied followers' Fanfare and Enhance don't activate
     queue_checks: tuple[str, ...] = ()   # hooks whose condition is checked when they trigger
+    # Two narrow special cases, each from a ruling (docs/rulings.md R-16, R-17); only the first reorders the queue:
+    # (hook, card id, its hook): this card's `hook` is queued ahead of that card's pending `its hook`;
+    goes_before: tuple[tuple[str, int, str], ...] = ()
+    # (card id, hook): when this card is about to count down to 0 at the start of a turn and one of those triggers is
+    # pending, the whole queue resolves, in order, before the field counts down.
+    before_expiry: tuple[tuple[int, str], ...] = ()
 
     def queue_condition(self, hook: str, ctx: Ctx) -> bool:
         """For hooks in queue_checks: whether the ability triggers at all. Checked

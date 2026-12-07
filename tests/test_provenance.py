@@ -172,5 +172,5 @@ def test_pending_rulings_line_lists_rows_whose_basis_starts_with_undecided(tmp_p
     doc.write_text("| R-02 | 进化点 | x | 推断 | 部分 | t |\n", encoding="utf-8")
     assert P.pending_rulings_line(doc) == "未决裁定：无"
     assert P.pending_rulings_line() == (                                   # the register as it stands today
-        "未决裁定：R-01 回合上限，R-16 入场曲或法术召唤出来的随从，它自己的「本卡进入战场时」和这次使用已经入队的反应谁先，"
-        "R-17 回合开始纹章召唤的随从和同时倒数到 0 的护符谁先")
+        "未决裁定：R-01 回合上限，"
+        "R-19 入场曲或法术召唤出来的随从（好奇的老鼠对大游戏世界推进除外，那是 R-16），它自己的「本卡进入战场时」和这次使用已经入队的反应谁先")

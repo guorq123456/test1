@@ -2,7 +2,9 @@
 
 Each primitive applies one game action and then destroys any follower left at
 0 defense, queueing Last Words. Triggers are only queued here; the engine
-resolves the queue (first in, first out) after each action.
+resolves the queue (first in, first out, but for the ruled exception named by
+CardScript.goes_before; CardScript.before_expiry only moves when the field counts
+down at the start of a turn) after each action.
 """
 from __future__ import annotations
 
@@ -33,7 +35,10 @@ CLUE_ZERO_DESTROYS = True
 def enqueue(state: GameState, hook: str, source: CardInstance, controller: int,
             script: CardScript | None = None, zone: str | None = "play", **choices) -> None:
     """Queue `hook` on the card's scripts (its own and granted ones) that have it.
-    `zone` is where the card must still be when the trigger resolves."""
+    `zone` is where the card must still be when the trigger resolves. At the back of
+    the queue, unless the script's goes_before names a pending trigger to go ahead of
+    (an Inquiring Mischief's "when this enters" ahead of a World of Games advance,
+    docs/rulings.md R-16)."""
     if script is not None:
         scripts = (script,)
     elif not source.grants:                # the common case: one script, mostly without this hook
@@ -51,7 +56,14 @@ def enqueue(state: GameState, hook: str, source: CardInstance, controller: int,
         ctx = Ctx(state, source, controller, **choices)
         if hook in s.queue_checks and not s.queue_condition(hook, ctx):
             continue
-        state.queue.append(Trigger(hook, ctx, s, zone))
+        trigger = Trigger(hook, ctx, s, zone)
+        ahead = [(cid, theirs) for mine, cid, theirs in s.goes_before if mine == hook] if s.goes_before else ()
+        at = next((i for i, t in enumerate(state.queue) if t.ctx.source is not None
+                   and (t.ctx.source.defn.card_id, t.hook) in ahead), None) if ahead else None
+        if at is None:
+            state.queue.append(trigger)
+        else:
+            state.queue.insert(at, trigger)
 
 
 def emit(state: GameState, hook: str, player: int | None = None,

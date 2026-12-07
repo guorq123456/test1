@@ -32,9 +32,17 @@ ENVS = [
      "what": "the balance patch announced 11-24 for the 11-26 maintenance: six cards (S25: from period 2)"},
     {"from": 3, "name": "search-2026-11-25", "fingerprint": "5c3272f72c72c9c7", "notes": "docs/search-2026-11-25.md",
      "what": "the public search keys one's own hand cards by their state too (S32, LD-82: from period 3)"},
-    {"from": 5, "name": "order-2026-12-07", "fingerprint": "b1ba77a1bc2b6f96", "notes": "docs/order-2026-12-07.md",
+    {"from": 5, "name": "order-2026-12-07b", "fingerprint": "b3917616ecae6048", "notes": "docs/order-2026-12-07b.md",
      "what": "a played follower's own 'when this enters' before the 'you played a card' reactions (R-15; S47, "
-             "LD-116: from period 5)"},
+             "LD-116), and an Inquiring Mischief before a World of Games (R-16, R-17; S48, LD-121): from period 5"},
+]
+# Registered and replaced before any ladder game was played on them: a simulator with one of these fingerprints is
+# refused for every period, by name. (order-2026-12-07's rules did train the learning plan's two pilots, rules hash
+# 9d8cfc2f12731c1c, outside the ladder: LD-116, LD-121.)
+WITHDRAWN = [
+    {"name": "order-2026-12-07", "fingerprint": "b1ba77a1bc2b6f96", "notes": "docs/order-2026-12-07.md",
+     "what": "R-15 alone (S47, LD-116), registered 12-07 for period 5; replaced the same day by order-2026-12-07b "
+             "(S48, LD-121) before period 5 opened, no ladder game played on it"},
 ]
 
 
@@ -68,6 +76,7 @@ def check(period: int, root: Path = REPO) -> dict:
     env, got = env_of(period), fingerprint(root)
     if got != env["fingerprint"]:
         known = {e["fingerprint"]: e["name"] for e in ENVS}
+        known.update({e["fingerprint"]: f"撤下的 {e['name']}" for e in WITHDRAWN})
         raise SystemExit(f"模拟器不是第 {period} 期的环境：要 {env['name']}（{env['fingerprint']}），这里是 "
                          f"{known.get(got, '没登记过的')}（{got}）：先查清楚这台电脑上的代码是哪一版")
     return env
@@ -157,5 +166,6 @@ def audit_inputs(host: Path, logs: list[Path], events: Path, work: Path) -> dict
 if __name__ == "__main__":
     fp = fingerprint()
     print(json.dumps({"fingerprint": fp, "known": [e["name"] for e in ENVS if e["fingerprint"] == fp],
+                      "withdrawn": [e["name"] for e in WITHDRAWN if e["fingerprint"] == fp],
                       **({"period": int(sys.argv[1]), "env": env_of(int(sys.argv[1]))["name"]}
                          if len(sys.argv) > 1 else {})}, ensure_ascii=False))

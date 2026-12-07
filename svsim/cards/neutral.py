@@ -630,6 +630,11 @@ class WorldOfGames(CardScript):
     Last Words: draw 2 cards."""
 
     queue_checks = ("on_play",)
+    # Ruled by Salem 2026-12-02 (docs/rulings.md R-17): 「鸟兽陈述，好奇的老鼠结算全部早于大游戏世界」. At the start
+    # of a turn where this counts down to 0 while Crest: Untamed Testimony's summon is pending, the queue (the leader
+    # area's start-of-turn abilities, that summon and the Mischief's "when this enters" among them) resolves before
+    # the field counts down, so this is still on the field (engine._resolve_before_expiry).
+    before_expiry = ((11012312, "on_turn_start"),)         # Crest: Untamed Testimony
 
     def queue_condition(self, hook, ctx):
         # Checked as the card is played, before its own effect (official Q&A: a Divine

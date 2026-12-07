@@ -2,7 +2,8 @@
 这个是老鼠先，入场曲全部都是最早结算的」. When a follower is played, its own Fanfare and then its own "when this
 follower enters the field" resolve before the leader-area and field cards that react to "you played a card"
 (World of Games advancing its count); other cards' "whenever a follower enters" stay after those.
-Followers summoned onto the field, a played follower's Fanfare and spells keep their order (the last four tests)."""
+Followers summoned onto the field, a played follower's Fanfare and spells keep their order (the tests at the end),
+except an Inquiring Mischief ahead of a World of Games advance (ruling of 2026-12-02, R-16)."""
 from svsim.cards import demo, forest, haven, neutral, portal
 from svsim.core import effects as E
 from svsim.core.actions import PlayCard
@@ -88,6 +89,19 @@ def test_bunnies_evolve_themselves_before_cutthroat_crest_so_the_crest_evolves_t
     assert footman.evolved
 
 
+def test_mischief_summoned_by_nosche_comes_before_the_advance_nosche_queued():
+    """Nosche advances WoG (an enemy 6-cost is on the field): that reaction was queued when Nosche was played, before
+    its Fanfare summoned the Mischief. Until the ruling of 2026-12-02 (R-16, tests/test_rulings_2026_12_02.py) WoG
+    was gone when the Mischief entered (1/1); now the Mischief goes ahead of that advance."""
+    state = fresh()
+    w = wog(state, 1)
+    put(state, 0, EVIDENCE)
+    put(state, 1, forest.NOSCHE)
+    play(state, give(state, 0, forest.NOSCHE))
+    [mischief] = [c for c in state.players[0].field if c.defn == MISCHIEF]
+    assert w.fate == DESTROYED and (mischief.atk, mischief.life) == (3, 2)
+
+
 # --- unchanged ------------------------------------------------------------------------------
 
 def test_mischief_summoned_by_nosche_is_unchanged():
@@ -98,18 +112,6 @@ def test_mischief_summoned_by_nosche_is_unchanged():
     play(state, give(state, 0, forest.NOSCHE))            # 6-cost: no other 6-cost card on the field, no advance
     [mischief] = [c for c in state.players[0].field if c.defn == MISCHIEF]
     assert (mischief.atk, mischief.life) == (3, 2) and w.countdown == 1
-
-
-def test_mischief_summoned_by_nosche_comes_after_the_advance_nosche_queued():
-    """Nosche advances WoG (an enemy 6-cost is on the field): that reaction was queued when Nosche was played, before
-    its Fanfare summoned the Mischief, so WoG is gone when the Mischief enters (same order before the ruling)."""
-    state = fresh()
-    w = wog(state, 1)
-    put(state, 0, EVIDENCE)
-    put(state, 1, forest.NOSCHE)
-    play(state, give(state, 0, forest.NOSCHE))
-    [mischief] = [c for c in state.players[0].field if c.defn == MISCHIEF]
-    assert w.fate == DESTROYED and (mischief.atk, mischief.life) == (1, 1)
 
 
 def test_monster_litterateur_fanfare_still_sees_world_of_games():
