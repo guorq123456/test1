@@ -5,7 +5,7 @@ pool; LD-117).
     python analysis/ladder/tools/pilot_pool.py prefill SRC DST
     python analysis/ladder/tools/pilot_pool.py run ARMS.json --out DIR [--host C:\\claude\\ladder-host]
         [--arena C:\\claude\\ladder-arena | none] [--workers 15 --mask 0x3FC3FC | --workers 23]
-        [--games 1200 --tail 600 --repeats 5] [--allow-stale]
+        [--games 1200 --tail 600 --repeats 5] [--allow-stale] [--expect-hash HASH]
 
 ARMS.json: {"arms": [{"label": "eggsword-prior", "deck": CODE, "strategy": "bot:<spec>", "seeds": [LO, HI],
 "ref": "eggsword-default" | null}, ...]}. Each arm, a list with one of the host's strategies, plays the frozen pool as
@@ -28,7 +28,10 @@ repository and inside it (the audit hook lets a game read the repository and Pyt
 sha256 and refuses a model trained on other rules (svsim.learn.provenance) unless --allow-stale, and the result then
 names the stale files.
 
-The frozen pool: DIR/frozen.json, ladder.evaluator.freeze of HOST/pool (the evaluator's own rule), taken once and kept;
+The frozen pool: DIR/frozen.json, ladder.evaluator.freeze of HOST/pool (the evaluator's own rule; it and ladder.pool.Pool
+only read the pool), taken once and kept, only in DIR: DIR is outside HOST or under HOST/pilot-pool, never where the
+period tools keep theirs (tools/open_period.py freezes HOST/frozen/P<period>.json when it opens a period, from the pool
+as it is then, and keeps one that is there);
 the simulator here must be the environment of the pool's period (tools/environments.py). Seeds: each arm's own range,
 at least SPAN wide and not overlapping another arm's, registered in SEEDS.md before the run.
 Output: DIR/<label>/ (the evaluator's files; the games hold the members' play: host only), DIR/result.json (host and
@@ -192,16 +195,20 @@ def load_arms(path, allow_stale: bool = False) -> list[dict]:
 
 # --- run ----------------------------------------------------------------------------------------------------
 
-def frozen_pool(host: Path, out: Path, log=print):
+def frozen_pool(host: Path, out: Path, log=print, expect_hash: str | None = None):
     from ladder.evaluator import freeze, load_frozen
     from ladder.pool import Pool
     import environments as E
     fz = out / "frozen.json"
     if not fz.exists():
         body = freeze(host / "pool")
+        if expect_hash and body["hash"] != expect_hash:   # the pool changed since it was looked at: stop, write nothing
+            raise PilotPoolError(f"池子冻出来的哈希是 {body['hash']}，不是预期的 {expect_hash}：池子变过，先看清楚")
         fz.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
         log(f"冻结池：{len(body['members'])} 个成员，第 {body['period']} 期，哈希 {body['hash']}")
     frozen, body = load_frozen(fz)
+    if expect_hash and body["hash"] != expect_hash:
+        raise PilotPoolError(f"{fz} 的哈希是 {body['hash']}，不是预期的 {expect_hash}")
     env = E.check(body["period"])                    # the pool's period's simulator, or stop
     if Pool(host / "pool").period != body["period"]:
         log(f"注意：池子已经到第 {Pool(host / 'pool').period} 期，这里用的是冻结时（第 {body['period']} 期）的")
@@ -257,14 +264,18 @@ def tally(results: dict) -> dict:
 
 
 def run(arms_path, out: Path, host: Path, arena: Path | None = None, workers: int = 23, mask=None, games=1200,
-        tail=600, repeats=5, allow_stale=False, log=print) -> dict:
+        tail=600, repeats=5, allow_stale=False, log=print, expect_hash: str | None = None) -> dict:
     from ladder.evaluator import Candidate, Evaluation
     from ladder.pool import PoolError
     from special_eval import let_others_in, welch
+    hostr, outr = host.resolve(), out.resolve()
+    if (outr == hostr or hostr in outr.parents) and hostr / "pilot-pool" not in (outr, *outr.parents):
+        raise PilotPoolError(f"{out}：输出要放在 {host / 'pilot-pool'} 下面或主持方目录外面，不和开期、关期用的冻结池"
+                             "（HOST/frozen、HOST/special）、池子放一起")
     arms = load_arms(arms_path, allow_stale)
     out.mkdir(parents=True, exist_ok=True)
     cond = conditions(out, mask, workers)
-    fz, frozen, body, env = frozen_pool(host, out, log)
+    fz, frozen, body, env = frozen_pool(host, out, log, expect_hash)
     mids = {f.mid for f in frozen}
     clash = [a["label"] for a in arms if a["label"] in mids]
     if clash:
@@ -369,13 +380,15 @@ def main(argv=None) -> int:
     r.add_argument("--tail", type=int, default=600)
     r.add_argument("--repeats", type=int, default=5)
     r.add_argument("--allow-stale", action="store_true")
+    r.add_argument("--expect-hash", help="the frozen pool's hash as looked at beforehand: stop if the pool changed")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "prefill":
             print(json.dumps(prefill(a.src, a.dst), ensure_ascii=False))
             return 0
         arena = None if str(a.arena).lower() == "none" else a.arena
-        res = run(a.arms, a.out, a.host, arena, a.workers, a.mask, a.games, a.tail, a.repeats, a.allow_stale)
+        res = run(a.arms, a.out, a.host, arena, a.workers, a.mask, a.games, a.tail, a.repeats, a.allow_stale,
+                  expect_hash=a.expect_hash)
     except PilotPoolError as e:
         print(f"停下：{e}")
         return 1

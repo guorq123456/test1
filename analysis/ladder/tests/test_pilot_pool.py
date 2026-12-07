@@ -171,11 +171,20 @@ def test_against_the_frozen_pool_through_the_referee(tmp_path, monkeypatch, pref
             {"label": "sword-default", "deck": SWORD, "strategy": P.DEFAULT, "seeds": [97199920, 97199930],
              "ref": None}]
     out = tmp_path / "out"
+    for wrong in (host / "frozen", host / "special" / "P5", host):             # not where the period tools freeze
+        with pytest.raises(P.PilotPoolError, match="pilot-pool"):
+            P.run(_arms(tmp_path, arms), wrong, host, allow_stale=True, **kw)
+    assert not (host / "frozen").exists() and not (host / "special").exists()
     with pytest.raises(P.PilotPoolError, match="--allow-stale"):
         P.run(_arms(tmp_path, arms), out, host, **kw)
     with pytest.raises(P.PilotPoolError, match="最多 1 个进程"):              # A44: one worker fewer than the cores
         P.run(_arms(tmp_path, arms), out, host, allow_stale=True, **dict(kw, mask=0b11))
-    res = P.run(_arms(tmp_path, arms), out, host, arena=tmp_path / "arena", allow_stale=True, **kw)
+    with pytest.raises(P.PilotPoolError, match="池子变过"):                  # a pool other than the one looked at
+        P.run(_arms(tmp_path, arms), out, host, allow_stale=True, expect_hash="0" * 16, **kw)
+    assert not (out / "frozen.json").exists()
+    from ladder.evaluator import freeze
+    res = P.run(_arms(tmp_path, arms), out, host, arena=tmp_path / "arena", allow_stale=True,
+                expect_hash=freeze(host / "pool")["hash"], **kw)
     assert res["period"] == 5 and res["members"] == 7 and res["environment"] == "order-2026-12-07"
     by = {a["label"]: a for a in res["arms"]}
     for a in by.values():
