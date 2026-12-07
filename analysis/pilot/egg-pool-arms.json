@@ -1,0 +1,65 @@
+{
+ "about": "analysis/ladder/tools/pilot_pool.py run: the two X-list pilots (analysis/pilot/EGG.md) against the frozen pool, LD-117. Models: copied from the learning clone into the ladder clone's analysis/scaling/models/learn-egg/ (not in git), the priors through pilot_pool.py prefill. N: the equal-CPU N of the unseen-12 check (EGG-UNSEEN.md).",
+ "arms": [
+  {
+   "label": "eggsword-prior",
+   "deck": "1.2.cEZs.cEZs.cEZs.eXnk.eXnk.eXnu.eXnu.evi-.evi-.evi-.ewCE.ewCE.ewCE.ewCO.ewCO.ewCO.fDkE.fIQE.fIck.fIck.fIck.fh1O.f-LA.f-LA.f-LA.g2is.g2is.g2is.g2yU.g2yU.g2yU.g3C6.g3C6.g3C6.g3FE.g3FE.g3FE.g3Rk.g3Rk.g3Rk",
+   "strategy": "bot:mcts:33+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggsword-bot-g3.npz+netmid+netany+puct=analysis/scaling/models/learn-egg/prior-pilot-eggsword-bot-ft-t05-prefilled.npz:2:1",
+   "seeds": [
+    97330000,
+    97337000
+   ],
+   "ref": "eggsword-default"
+  },
+  {
+   "label": "eggsword-g3",
+   "deck": "1.2.cEZs.cEZs.cEZs.eXnk.eXnk.eXnu.eXnu.evi-.evi-.evi-.ewCE.ewCE.ewCE.ewCO.ewCO.ewCO.fDkE.fIQE.fIck.fIck.fIck.fh1O.f-LA.f-LA.f-LA.g2is.g2is.g2is.g2yU.g2yU.g2yU.g3C6.g3C6.g3C6.g3FE.g3FE.g3FE.g3Rk.g3Rk.g3Rk",
+   "strategy": "bot:mcts:50+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggsword-bot-g3.npz+netmid+netany",
+   "seeds": [
+    97337000,
+    97344000
+   ],
+   "ref": "eggsword-default"
+  },
+  {
+   "label": "eggsword-default",
+   "deck": "1.2.cEZs.cEZs.cEZs.eXnk.eXnk.eXnu.eXnu.evi-.evi-.evi-.ewCE.ewCE.ewCE.ewCO.ewCO.ewCO.fDkE.fIQE.fIck.fIck.fIck.fh1O.f-LA.f-LA.f-LA.g2is.g2is.g2is.g2yU.g2yU.g2yU.g3C6.g3C6.g3C6.g3FE.g3FE.g3FE.g3Rk.g3Rk.g3Rk",
+   "strategy": "bot:mcts:100+plan",
+   "seeds": [
+    97344000,
+    97351000
+   ],
+   "ref": null
+  },
+  {
+   "label": "eggdragon-prior",
+   "deck": "1.4.cJl6.cJl6.cJl6.e4IE.eDme.eDme.eDme.eE3E.eE3E.eE3E.eEFk.eEFk.eEFk.eEFu.eEFu.eEFu.ecTk.ecgE.ecgE.ecgE.ecgO.ecgO.ecgO.e_4k.e_4k.e_4k.fDkE.fN08.fN08.fN08.fNIk.fNIk.fNVO.fNVO.fNVO.flvu.flvu.flvu.g8KE.g8KE",
+   "strategy": "bot:mcts:29+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggdragon-bot-g3.npz+netmid+netany+puct=analysis/scaling/models/learn-egg/prior-pilot-eggdragon-bot-ft-t05-prefilled.npz:2:1",
+   "seeds": [
+    97390000,
+    97397000
+   ],
+   "ref": "eggdragon-default"
+  },
+  {
+   "label": "eggdragon-g3",
+   "deck": "1.4.cJl6.cJl6.cJl6.e4IE.eDme.eDme.eDme.eE3E.eE3E.eE3E.eEFk.eEFk.eEFk.eEFu.eEFu.eEFu.ecTk.ecgE.ecgE.ecgE.ecgO.ecgO.ecgO.e_4k.e_4k.e_4k.fDkE.fN08.fN08.fN08.fNIk.fNIk.fNVO.fNVO.fNVO.flvu.flvu.flvu.g8KE.g8KE",
+   "strategy": "bot:mcts:42+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggdragon-bot-g3.npz+netmid+netany",
+   "seeds": [
+    97397000,
+    97404000
+   ],
+   "ref": "eggdragon-default"
+  },
+  {
+   "label": "eggdragon-default",
+   "deck": "1.4.cJl6.cJl6.cJl6.e4IE.eDme.eDme.eDme.eE3E.eE3E.eE3E.eEFk.eEFk.eEFk.eEFu.eEFu.eEFu.ecTk.ecgE.ecgE.ecgE.ecgO.ecgO.ecgO.e_4k.e_4k.e_4k.fDkE.fN08.fN08.fN08.fNIk.fNIk.fNVO.fNVO.fNVO.flvu.flvu.flvu.g8KE.g8KE",
+   "strategy": "bot:mcts:100+plan",
+   "seeds": [
+    97404000,
+    97411000
+   ],
+   "ref": null
+  }
+ ]
+}
