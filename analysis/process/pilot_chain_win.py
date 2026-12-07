@@ -13,9 +13,10 @@ import subprocess
 import sys
 import time
 
-HEROES = {"forest2": ("bot/T3-FOREST-2", 87240000)}
+HEROES = {"forest2": ("bot/T3-FOREST-2", 87240000),
+          "eggsword": ("egg/SWORD-1", 97300000), "eggdragon": ("egg/DRAGON-1", 97360000)}   # analysis/pilot/EGG.md
 DECK, W = sys.argv[1], sys.argv[2]
-assert DECK in HEROES, "DECK forest2"
+assert DECK in HEROES, "DECK forest2|eggsword|eggdragon"
 if os.name == "nt":
     import ctypes
     k = ctypes.windll.kernel32

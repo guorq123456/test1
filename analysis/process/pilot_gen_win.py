@@ -9,7 +9,11 @@ if os.name == "nt":
     k.SetPriorityClass(k.GetCurrentProcess(), 0x4000)   # below normal; children inherit
 # bot/T3-FOREST-2 (the bot's combo elf; the WGP comparison report 2026-11-15, section 7) plays against the same six
 # non-Forest decks, in a field with it in place of T1-FOREST-1
-FIELD = {"bot/T3-FOREST-2": "analysis/pilot/fields/bot-frozen7-forest2.txt"}.get(HERO, "analysis/pilot/fields/bot-frozen7.txt")
+# egg/SWORD-1, egg/DRAGON-1: the lists 茄子 posted on X (analysis/pilot/EGG.md, Salem 2026-12-06), each against the
+# six bot decks of the other classes
+FIELD = {"bot/T3-FOREST-2": "analysis/pilot/fields/bot-frozen7-forest2.txt",
+         "egg/SWORD-1": "analysis/pilot/fields/bot-frozen7-egg-sword.txt",
+         "egg/DRAGON-1": "analysis/pilot/fields/bot-frozen7-egg-dragon.txt"}.get(HERO, "analysis/pilot/fields/bot-frozen7.txt")
 RUN = f"runs/{NAME}"
 SELF, HOLD, GATE, TIME = BASE, BASE + 1000, BASE + 2000, BASE + 2900
 ENV = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUTF8="1")
