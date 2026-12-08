@@ -210,3 +210,53 @@ host's step, registered by the host. Inside Salem's standing approval for traini
 - **What it decides.** g5 at least as good as g3 on the unseen deals and at least +25 CR in the pool, as for 精灵:
   the next lists are trained for five generations. Not better on either: three generations stay the default and
   精灵 is read as that deck's own case. One of the two: reported as mixed, no change to the default.
+
+**Extension, 巫师: result** (Salem's PC, 2026-12-08 15:27Z to 17:15Z, 22 workers at below-normal priority, no error,
+no restart, the three fits on the GPU; the driver's summary is in `C:\claude\learn\egg2-run-summary.md`).
+
+| arm | N | pilot | default | paired (95%) | CPU ratio |
+|---|---|---|---|---|---|
+| training field, g4 alone | 55 | 47.2% | 29.3% | +17.8 ± 4.8 | 1.065 |
+| training field, g5 alone | 55 | 52.8% | 32.5% | +20.3 ± 4.6 | 1.088 |
+| training field, g5 + prior (4,5) | 37 | 69.2% | 32.5% | +36.7 ± 5.0 | 1.130 |
+| unseen 12, g5 alone | 55 | 70.7% | 52.3% | +18.3 ± 4.7 | 1.026 |
+| unseen 12, g5 + prior (4,5) | 37 | 82.0% | 52.3% | +29.7 ± 4.6 | 1.073 |
+
+- Same deals, training field: g4 − g3 −1.0 ± 4.5 (N 55), g5 − g4 +1.8 ± 4.4 (N 55), so the prior's init net is g5;
+  prior − g5 +16.3 ± 4.7. Before the one rerun: g4 N 62 +20.7 (1.131), g5 N 65 +26.8 (1.178), prior N 47 +38.5 (1.264).
+  The two rows over 1.08 after the rerun (g5 1.088, prior 1.130) stand as they are, the rule being one rerun.
+- Same deals, unseen 12: g5 − g3 (N 53) **+0.0 ± 4.6** (70.7% both); prior (4,5) arm − g5 alone +11.3 ± 3.9;
+  prior (4,5) arm − prior (2,3) arm (N 35) +3.7 ± 3.6.
+- E-core time matches (24 pairs each): g5 alone 1.027 at N 55, the prior arm 1.027 at N 37; neither N changed.
+- Files: `net-pilot-eggrune-bot-g4.npz` (sha256 4db6c0c1d94e385c…), `net-pilot-eggrune-bot-g5.npz`
+  (da8865fafedd7399…), `prior-pilot-eggrune-bot-g5-ft-t05.npz` (6f7b3c00d56455c6…, its init and its value net g5).
+- **Predictions.** Y1: g4 over g3 at least +5, no (−1.0; 0.15 given); g5 alone at least +20, yes by 0.3 and at 1.088
+  (0.55). Y2: g5 at least as good as g3 on the unseen deals, yes at exactly 0.0 (0.7); at least +5 better, no (0.35).
+  Y3: yes, +3.7 ± 3.6 (0.65). Y4 waits for the pool.
+- **Reading so far.** Unlike 精灵 (+5.0 ± 4.7 on its unseen deals), two more generations show nothing for 巫师 outside
+  the pool: flat on the training field and flat on the unseen 12. By the rule above the pool decides: at least +25 CR
+  there and five generations become the default; under that, it is the rule's mixed case (g5 is not worse on the
+  unseen deals): reported as mixed, three generations stay the default.
+
+**The N of the follow-up pool arms (written before any of their games; the arms and their N are the host's to
+register).** Per searched decision the pilot's CPU is not proportional to N. The same net at two N on the same deals:
+巫师 g5 alone N 65 1.178, N 55 1.088 (N 100 1.539 in its time match); 巫师 g5 + prior N 47 1.264, N 37 1.130 (N 100
+2.141); 精灵 g4 + prior (4,5) N 53 1.416, N 37 1.176 on the training field and N 37 1.161, N 32 1.083 on the unseen 12.
+A line through any of these pairs has an intercept of about 0.5 to 0.63 of the baseline's cost, a part that does not shrink
+with N, and a slope of about 0.010 a simulation for the value net alone and 0.013 to 0.017 with the prior. So
+round(N / ratio) takes off about half of an excess each time. That is why the one rerun lands at 1.07 to 1.18. It
+does not explain the prior arms' 1.28 and 1.33 in the pool (corrected at the host's review): the first round's prior
+arms played the pool at the very N whose unseen gates had measured 1.10 and 1.08 and came in at 1.28 and 1.31, while
+the value-net arms at their gate N moved by about 0.02 or less (LD-124); so the prior costs more in the pool only, for
+a reason not yet shown. Scaling the pool's own point by such a line, ratio(N) = ratio(N0) × (a + bN) / (a + bN0):
+
+- 巫师 prior arms from (N 34, 1.33): N 26 gives 1.16 to 1.20, N 20 gives 1.04 to 1.10.
+- 精灵 prior arm from (N 31, 1.28): N 24 gives 1.13 to 1.17, N 20 gives 1.05 to 1.10.
+- 巫师 g5 alone from g3's (N 48, 1.08), the nets being the same size: N 55 gives about 1.15, N 48 is 1.08.
+
+My recommendation to the host, aimed at the value-net-only arms' 1.08 to 1.09 (the question is the prior over the
+value net at the same CPU, and g5 over g3 at the same CPU), not at 1.00: **巫师 g5 alone N 48** (the g3 arm's N; the
+E-core time match's 1.027 at N 55 is 24 pairs, and the same match gave g3 1.199 at N 57), **all three prior arms
+N 20** (巫师 g5 + prior (4,5), 巫师 g3 + prior (2,3), 精灵 g4 + prior (4,5)). N 26 and N 24, one more division by the
+pool's ratio, would by this leave them near 1.13 to 1.20. The pool's measured ratio is reported with each arm
+whatever N is used, and an arm outside 1.03 to 1.13 is read as not at equal CPU.

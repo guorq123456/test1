@@ -36,7 +36,8 @@ may also be an opponent is put to Salem; nothing below waits for it.
 - **Pilots: value net only** (`mcts:N+plan+setnet=NET+netmid+netany`), the arm that held equal CPU in the pool.
   glory/FOREST-1 g5, egg/SWORD-1 g3, egg/DRAGON-1 g3; egg/RUNE-1 g5 if its extension puts g5 at or above g3 on the
   unseen twelve (the paired difference of EGG2.md's Y2 is >= 0), else g3. The config is committed with that choice
-  made, before pass A.
+  made, before pass A. **As it fell (2026-12-08 17:15Z): g5 − g3 on the unseen twelve is +0.0 ± 4.6, so g5**, at
+  N 55 (its unseen-twelve gate, ratio 1.026).
 - **N.** Each pilot starts at the N of its unseen-twelve gate (glory g5 50, egg/RUNE-1 g3 53 or g5's: EGG2.md;
   egg/SWORD-1 50, egg/DRAGON-1 42: /mnt/project-files/learning/results/egg-run-2026-12-07.md, the repo's
   EGG-UNSEEN.md has no result section). If its CPU per searched decision in pass A is over 1.08 of the baseline's,
@@ -129,3 +130,5 @@ step 1's first game, after step 0's numbers.
   run; the priority class it set is logged; no pooled reading until every hero has both passes.
 - The step-1 driver: the opponents' specs are checked against step 0's state; an arm's games live in a folder of
   their own; a dry run no longer writes the arm's log.
+- egg/RUNE-1's pilot for step 0 is set by the rule written above, after its extension: g5 at N 55 (EGG2.md,
+  "Extension, 巫师: result").

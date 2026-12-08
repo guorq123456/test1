@@ -5,7 +5,7 @@
   {"key": "gloryforest", "label": "glory/FOREST-1", "field": "analysis/pilot/fields/league4.txt",
    "n": 50, "seed": 97533300, "net": "analysis/scaling/models/net-pilot-gloryforest-bot-g5.npz"},
   {"key": "eggrune", "label": "egg/RUNE-1", "field": "analysis/pilot/fields/league3-egg.txt",
-   "n": 53, "seed": 97593300, "net": "analysis/scaling/models/net-pilot-eggrune-bot-g3.npz"},
+   "n": 55, "seed": 97593300, "net": "analysis/scaling/models/net-pilot-eggrune-bot-g5.npz"},
   {"key": "eggsword", "label": "egg/SWORD-1", "field": "analysis/pilot/fields/league3-egg.txt",
    "n": 50, "seed": 97313300, "net": "analysis/scaling/models/net-pilot-eggsword-bot-g3.npz"},
   {"key": "eggdragon", "label": "egg/DRAGON-1", "field": "analysis/pilot/fields/league3-egg.txt",
