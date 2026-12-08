@@ -1,0 +1,13 @@
+{"field": "analysis/pilot/fields/league4.txt",
+ "out": "runs/league/step0",
+ "pairs": 300,
+ "base": "mcts:100+plan",
+ "heroes": [
+  {"key": "gloryforest", "label": "glory/FOREST-1", "n": 50, "seed": 97533000,
+   "net": "analysis/scaling/models/net-pilot-gloryforest-bot-g5.npz"},
+  {"key": "eggrune", "label": "egg/RUNE-1", "n": 53, "seed": 97593000,
+   "net": "analysis/scaling/models/net-pilot-eggrune-bot-g3.npz"},
+  {"key": "eggsword", "label": "egg/SWORD-1", "n": 50, "seed": 97313000,
+   "net": "analysis/scaling/models/net-pilot-eggsword-bot-g3.npz"},
+  {"key": "eggdragon", "label": "egg/DRAGON-1", "n": 42, "seed": 97373000,
+   "net": "analysis/scaling/models/net-pilot-eggdragon-bot-g3.npz"}]}
