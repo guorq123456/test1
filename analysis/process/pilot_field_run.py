@@ -13,9 +13,10 @@ Then the summary (OUT/summary.md, also printed), over the pairs both passes hold
   - by hero: each pass's scores and paired difference; the default pilot's fall from A to B (how much harder the
     trained opponents are); the change of the pilot's gain from A to B, and B's gain over A's;
   - once every hero has both passes: the same over all heroes' pairs together, and step 0's two readings (EGG3.md).
-A gate file is told by the hero's key and N alone: change the config after a start only with OUT removed. Run from
-the repo root with PYTHONPATH set to it; resumable (a finished gate is not played again). Nothing is trained and
-nothing in svsim/ changes.
+A gate file is told by the hero's key and N alone, so the state keeps what each hero's pass A was played with (its
+spec, field, seed, pairs, baseline) and a resume under another config stops: change the config after a start only
+with OUT removed. Run from the repo root with PYTHONPATH set to it; resumable (a finished gate is not played
+again). Nothing is trained and nothing in svsim/ changes.
 """
 from __future__ import annotations
 
@@ -77,6 +78,12 @@ def labels_of(hero):
 def spec(hero, n):
     tail = hero["tail"] if "tail" in hero else f"+plan+setnet={hero['net']}+netmid+netany"
     return f"mcts:{n}{tail}"
+
+
+def conf(hero):
+    """What a hero's finished gates were played with; a resume under another config is refused."""
+    return {"spec": spec(hero, int(hero["n"])), "field": field_of(hero), "seed": int(hero["seed"]), "pairs": PAIRS,
+            "base": BASE}
 
 
 def lines(path):
@@ -178,12 +185,19 @@ if not ONLY:
     say(f"start {CONFIG} workers {W} pairs {PAIRS} allow-stale {STALE}")
     for h in HEROES:                                  # pass A, and each hero's final N
         if h["key"] in state:
+            was = state[h["key"]].get("config")
+            if was is None:
+                say(f"{h['key']}: its state was written before the config was recorded; not compared")
+            elif was != conf(h):
+                fail(f"{h['key']}: the config changed since its pass A ({was} then, {conf(h)} now); "
+                     f"clear {OUT} to start again")
             continue
         n = int(h["n"])
         a_file, a_log = gate(h, n, "A")
         r = ratio_of(a_log)
         say(f"A {h['key']} N {n} in-gate ratio {r}")
-        entry = {"label": h["label"], "n0": n, "ratio0": r, "n": n, "ratio": r, "A": a_file, "A_log": a_log}
+        entry = {"label": h["label"], "config": conf(h), "n0": n, "ratio0": r, "n": n, "ratio": r, "A": a_file,
+                 "A_log": a_log}
         if r > 1.08:
             n2 = max(1, round(n / r))
             a_file, a_log = gate(h, n2, "A")

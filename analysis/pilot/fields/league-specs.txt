@@ -1,0 +1,7 @@
+# The league arm's opponents in step 1 (analysis/pilot/EGG3.md): each list's pilot as step 0 ended with it
+# (runs/league/step0/specs.txt on Salem's PC, 2026-12-08 18:51Z; value net only, the final N of pass A).
+# One line for every list that is some hero's opponent, and no other: glory/FOREST-1 is a hero only.
+# pilot_league_win.py checks these lines against step 0's state and stops on any difference.
+egg/RUNE-1|mcts:55+plan+setnet=analysis/scaling/models/net-pilot-eggrune-bot-g5.npz+netmid+netany
+egg/SWORD-1|mcts:50+plan+setnet=analysis/scaling/models/net-pilot-eggsword-bot-g3.npz+netmid+netany
+egg/DRAGON-1|mcts:42+plan+setnet=analysis/scaling/models/net-pilot-eggdragon-bot-g3.npz+netmid+netany

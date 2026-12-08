@@ -1,4 +1,4 @@
-# Opponents that play: the pilot field, then two generations against trained opponents (registered 2026-12-08 ~16:00Z; amended ~16:35Z, before any game of a pilot of this line)
+# Opponents that play: the pilot field, then two generations against trained opponents (registered 2026-12-08 ~16:00Z; amended 16:35Z and 17:56Z, before any game of a pilot of this line; step 0 played 18:39Z to 18:51Z; step 1 registered ~19:30Z, before its first game)
 
 Why. The four pilots of this line (EGG.md, EGG2.md) were all trained and gated against decks piloted by the default
 pilot mcts:100+plan. Two things in the second round's whole-pool run (EGG2.md; the host's LD-126 to LD-128) point at
@@ -19,9 +19,11 @@ not under the standing approval (S49): it needs Salem's own word before it start
 on the other three measures and left undecided.
 
 **glory/FOREST-1 is a hero only.** S49 lets this tournament list into training because Salem named it to train its
-own reference pilot. With the opponent's list known to the search, an opponent's list enters the other side's search,
-and in step 1 its games enter the other pilot's training set; that is more than S49 says. So glory/FOREST-1 is never
-an opponent here: the three lists 茄子 posted meet only each other, and glory/FOREST-1 meets those three. Whether it
+own reference pilot. What the rule keeps out is its games in another pilot's training set: in step 1 an opponent's
+games are the hero's training data, and that is more than S49 says. It does not keep the list out of the other
+side's search, and no rule about seats could: whoever sits across from glory/FOREST-1 searches with its list known,
+when it is the hero too (step 0's pass B is that; so was every gate of EGG2.md). So glory/FOREST-1 is never an
+opponent here: the three lists 茄子 posted meet only each other, and glory/FOREST-1 meets those three. Whether it
 may also be an opponent is put to Salem; nothing below waits for it.
 
 ## Step 0: the pilot field (no training)
@@ -79,13 +81,37 @@ may also be an opponent is put to Salem; nothing below waits for it.
 
 - (Z1) The baseline's fall, pooled, is at least 3 points: 0.9; at least 8 points: 0.55. It is the opponents' own
   gain against a list they never trained against, seen from the other side; on the unseen twelve the four value
-  nets made +9.5, +18.3 (EGG2.md), +11.5 and +24.5 (the results file above).
+  nets made +9.5, +18.3 (EGG2.md), +11.5 and +24.5 (the results file above). (Written when glory/FOREST-1 was still
+  an opponent; since the amendment its +9.5 does not bear on the fall. The probabilities stand as written.)
 - (Z2) The pilots' pooled gain in pass A is at least +8 points: 0.7.
 - (Z3) B's pooled gain over A's: under 0.5: 0.2; 0.5 to 0.9: 0.35; 0.9 or more: 0.45. A lower baseline leaves more
   room, which works against a shrinking gain.
 - (Z4) At the unseen-twelve N, at least three of the four pilots are within 1.08 in pass A: 0.6.
 
-## Step 1: two more generations for glory/FOREST-1 and egg/RUNE-1, only the opponents changed (outline)
+### Result (Salem's PC, 2026-12-08 18:39Z to 18:51Z; 22 workers, below normal priority, exit 0)
+
+Every pilot was within 1.08 at its first N (1.045, 1.026, 1.013, 1.066): no rerun, so the pilots are glory/FOREST-1
+g5 N 50, egg/RUNE-1 g5 N 55, egg/SWORD-1 g3 N 50, egg/DRAGON-1 g3 N 42. Points of win rate, 95% over pairs.
+
+| hero | pass A: pilot / default / paired | pass B: pilot / default / paired | the default's fall | gain, B − A | ratio A, B |
+|---|---|---|---|---|---|
+| glory/FOREST-1 | 47.5% / 43.0% / +4.5 ± 4.4 | 44.3% / 36.5% / +7.8 ± 4.7 | 6.5 ± 4.2 | +3.3 ± 5.7 | 1.045, 1.039 |
+| egg/RUNE-1 | 64.0% / 46.0% / +18.0 ± 4.9 | 61.7% / 35.2% / +26.5 ± 5.0 | 10.8 ± 4.8 | +8.5 ± 6.5 | 1.026, 1.125 |
+| egg/SWORD-1 | 86.3% / 78.5% / +7.8 ± 3.8 | 53.8% / 52.7% / +1.2 ± 4.9 | 25.8 ± 5.0 | −6.7 ± 6.1 | 1.013, 0.970 |
+| egg/DRAGON-1 | 48.3% / 25.2% / +23.2 ± 5.0 | 34.0% / 16.2% / +17.8 ± 4.8 | 9.0 ± 3.8 | −5.3 ± 5.9 | 1.066, 1.046 |
+| all 1200 pairs | +13.4 ± 2.3 | +13.3 ± 2.5 | **13.0 ± 2.3** | −0.0 ± 3.1 | |
+
+- **Reading 1: the fall is 13.0 ± 2.3, over 3: step 1 runs.** By the opponent whose pilot changed, the default
+  hero's fall is 7 to 24 points against egg/RUNE-1's pilot, 12 to 27 against egg/DRAGON-1's, 0.5 to 6 against
+  egg/SWORD-1's (cells of 100 or 150 pairs).
+- **Reading 2: B's gain over A's is 1.00**, the case "does not depend on who pilots the other deck": step 1 runs
+  once, with a lower prediction. The four differ (+3.3, +8.5, −6.7, −5.3); generations, rules version and deck are
+  confounded across them and nothing is read from that. egg/RUNE-1's pass B is at 1.125, reported and not acted on.
+- Predictions: Z1 held (both), Z2 held (+13.4), Z3 fell in "0.9 or more" (0.45 given), Z4 held (four of four).
+- Files on the PC: `runs/league/step0/` (A-*, B-*, summary.md, state.json, specs.txt). The pilots as opponents are
+  committed as `analysis/pilot/fields/league-specs.txt`.
+
+## Step 1: two more generations for glory/FOREST-1 and egg/RUNE-1, only the opponents changed
 
 From g3, two more generations of 10 x 1000 self-play games each, the recipe otherwise as EGG2.md's extensions;
 the 30 000 games of g1 to g3 stay in the training set, so the new games are four tenths of it. Three arms:
@@ -100,11 +126,32 @@ the 30 000 games of g1 to g3 stay in the training set, so the new games are four
 opponents' side of another list's search and training; glory/FOREST-1 is the one list here that P-05 concerns,
 hence a hero only. The plan Salem was sent says which lists are opponents.
 `analysis/process/pilot_league_win.py DECK ARM GEN W` (self-play by `pilot_league_play.py`); the league arm's
-opponents come from `analysis/pilot/fields/league-specs.txt`, committed from step 0's result, and the driver stops
-unless every opponent of the hero has a line there equal to the pilot step 0 ended with.
+opponents come from `analysis/pilot/fields/league-specs.txt`, committed from step 0's result. The driver stops
+unless every opponent of the hero has a line there equal to the pilot step 0 ended with and the file has no line
+for a list that is no hero's opponent; the self-play reads a file the driver writes with this hero's opponents
+alone (`runs/pilot-DECK-bot-g1/league/opp-specs.txt`).
 
-Measured on the training field, the unseen twelve, the pilot field and the whole pool (the host's step, see the
-top). The pool decides, by Welch 95% intervals on the repeats, value net only, each arm at its own E-core N:
+**Seeds**, inside the two banks (glory/FOREST-1 97520000, egg/RUNE-1 97580000), to be entered in SEEDS.md by the
+host before the first game: league arm g4 self-play +14000 (ten shards, +14000 to +14018), its gate +15000 to
++15299, its time match +15900 to +15923; g5 +16000, +17000 to +17299, +17900 to +17923; decks-only arm g4 +21000,
++22000 to +22299, +22900 to +22923; g5 +23000, +24000 to +24299, +24900 to +24923. In each gate the control's net
+of the same generation plays the same deals at the arm's N. Replayed on purpose, with each arm's g5 in the
+control's place: the unseen twelve's deals (+20000 to +20299) and step 0's pairs (97533300-97533599,
+97593300-97593599), both passes.
+
+**Measured** on the training field (the driver's gate), then by `analysis/process/pilot_league_after.py DECK ARM W`
+for each arm's g5 on the unseen twelve and on the pilot field (pass A and pass B, the opponents' pilots being step
+0's file), each at the control's N there (glory/FOREST-1 50, egg/RUNE-1 55) with no rerun and paired with the
+control's file; and in the whole pool (the host's step, see the top). On Salem's PC, the learning clone, 22
+workers at below-normal priority, one thing at a time, after the host's follow-up pool run has ended: the four
+chains in the order glory/FOREST-1 league, decks only, egg/RUNE-1 league, decks only (g4 then g5 each), then the
+four after-runs; about 5.5 hours.
+
+The pool decides, by Welch 95% intervals on the repeats, value net only, **each new arm at its control's pool N**
+(glory/FOREST-1 50, LD-126; egg/RUNE-1 48, LD-129). This replaces "each arm at its own E-core N" of the first
+registration: the nets are the same size, and the 24-pair E-core time match put two nets of one size at 48 and at
+55 (EGG2.md), a difference the pool reads as about 0.07 of CPU. No E-core time match is run for the arms. An arm
+whose pool CPU ratio is not within 0.05 of its control's is read as not at equal CPU.
 
 - **trained opponents add**: the league arm minus the decks-only arm is at least +25 CR with the interval's lower
   end above 0, for at least one of the two lists and the other's interval not wholly below 0. Then the next lists
@@ -114,12 +161,28 @@ top). The pool decides, by Welch 95% intervals on the repeats, value net only, e
 - **neither**, with both differences' upper ends under +25 for both lists: the direction is dropped;
 - anything else: five more repeats an arm, judged once more by the same rules; still undecided counts as no gain.
 
-My probability that "trained opponents add" passes, before step 0: 0.25 (0.35 was for the league arm against the
-control, the looser rule of the first registration). The seeds inside the two banks (league +14000 to +17923,
-decks only +21000 to +24923), the E-core time matches and the predictions by arm are registered here before
-step 1's first game, after step 0's numbers.
+My probability that "trained opponents add" passes was 0.25 before step 0 (0.35 was for the league arm against the
+control, the looser rule of the first registration). After step 0 it is **0.2**: the opponents are much harder
+(reading 1), but what the nets learned against the default pilot holds as well against them (reading 2), which
+takes away the cheapest reason to expect a gain.
 
-## Amendments to the first registration (the host's review, 2026-12-08 16:20Z; no pilot had played)
+### Predictions for step 1 (written after step 0, before any game of step 1)
+
+"Control" is the g5 of EGG2.md; differences are paired on the same deals unless they are the pool's.
+
+- (W1) Training field, g5: league − control is at least 0 for both lists: 0.25; decks only − control at least 0
+  for both: 0.25. The control's own g4 and g5 added nothing there (−3.2, −1.2; −1.0, +1.8), so the arms should
+  sit near it, and two differences of ± 4.5 are both above 0 a quarter of the time.
+- (W2) Unseen twelve, g5: league − control at least 0 for both lists: 0.25; under −5 for at least one: 0.3.
+- (W3) Pilot field, pass B (the opponents the league arm trained against): league − control at least +3 for at
+  least one list: 0.55; decks only − control at least +3 for at least one: 0.35; league − decks only at least 0
+  for both: 0.4.
+- (W4) Pool, at the first judging: "trained opponents add" 0.2; "only the lists add" 0.1; "neither" 0.3; five more
+  repeats 0.4.
+- (W5) Pool: the league arm is under its control by 25 CR or more with the interval's upper end under 0, for at
+  least one list (two or three opponents taught something narrower): 0.15.
+
+## Amendments to the first registration (the host's review of 2026-12-08 16:20Z, written 16:35Z; no pilot had played)
 
 - Step 0's seeds moved from +13000 to +13300 in each bank, and the plumbing tests are listed (above).
 - glory/FOREST-1 a hero only; the three other heroes have two opponents each (above).
@@ -127,8 +190,21 @@ step 1's first game, after step 0's numbers.
   with "opponents that play"; two arms both +30 over the control would have passed with nothing added by trained
   opponents. The rule now reads the two differences apart.
 - The runner: a gate counts as finished by pilot_field_gate's own last line; a report without a CPU ratio stops the
-  run; the priority class it set is logged; no pooled reading until every hero has both passes.
+  run; the priority class it set is logged; no pooled reading until every hero has both passes; "B over A" prints
+  n/a when pass A shows no gain.
 - The step-1 driver: the opponents' specs are checked against step 0's state; an arm's games live in a folder of
   their own; a dry run no longer writes the arm's log.
 - egg/RUNE-1's pilot for step 0 is set by the rule written above, after its extension: g5 at N 55 (EGG2.md,
-  "Extension, 巫师: result").
+  "Extension, 巫师: result"; 17:56Z).
+
+## Amendments after step 0 (the host's second review, 2026-12-08 18:36Z; before any game of step 1)
+
+- The reason glory/FOREST-1 is a hero only is rewritten: the rule keeps its games out of others' training data, not
+  its list out of others' search (above).
+- The league arm's specs: the driver refuses a line for a list that is no hero's opponent, makes its checks in a
+  dry run too, and hands the self-play a file with this hero's opponents alone. Before, one file served both heroes
+  and a line for glory/FOREST-1 would have stopped egg/RUNE-1's self-play.
+- The runner keeps each hero's config in its state and refuses a resume under another (step 0's state, written
+  before, has none and is not compared).
+- The pool N of the new arms is their control's, not an E-core time match's (above).
+- Step 1's seeds, measures and predictions W1 to W5 are registered (above); `pilot_league_after.py` is new.

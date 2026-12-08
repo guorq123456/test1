@@ -4,8 +4,11 @@
 
 DECK is gloryforest or eggrune; GEN is 4 or 5; ARM is
   league  the hero self-plays against the other lists of its league field (glory/FOREST-1: league4.txt; egg/RUNE-1:
-          league3-egg.txt, because glory/FOREST-1 is a hero only), each piloted by its own pilot
-          (analysis/pilot/fields/league-specs.txt: step 0's pilots, frozen; checked against step 0's state);
+          league3-egg.txt, because glory/FOREST-1 is a hero only), each piloted by its own pilot. The pilots are
+          analysis/pilot/fields/league-specs.txt (step 0's, frozen); the driver checks that file (a line for every
+          opponent of this hero, equal to what step 0's state ended with; no line for a list that is no hero's
+          opponent) and writes this hero's opponents alone to runs/pilot-DECK-bot-g1/league/opp-specs.txt, the file
+          the self-play reads. A dry run makes the same checks (step 0's state only where it exists);
   decks   the same lists, piloted by mcts:100+plan.
 Everything else is pilot_next_win.py's generation: 10 x 1000 games with the hero piloted by the previous net (g3 of
 the chain for GEN 4, this arm's g4 for GEN 5) at its gate's N, the net trained fresh on g1 to g3 and this arm's
@@ -120,23 +123,37 @@ def paired(a_path, b_path):
 
 
 def check_specs():
-    """The league arm's opponents: every other list of the league field has a line in SPECS, and the line is the
-    pilot step 0 ended with (its config's net, its state's final N). Anything else stops the run: an opponent
-    without a line would silently play mcts:100+plan."""
+    """The league arm's opponents, {label: spec}. SPECS must hold a line for every other list of this hero's league
+    field (an opponent without one would silently play mcts:100+plan), each equal to the pilot step 0 ended with
+    (its config's net, its state's final N), and no line for a list that is no hero's opponent (glory/FOREST-1 is a
+    hero only; a line for a list outside the field also stops pilot_league_play). Step 0's state is not in a clone
+    that never ran step 0: only a dry run goes on without it, and says so."""
     from pilot_field_gate import read_specs                  # beside this file
     from svsim.tools.deckgate import read_field
     specs = read_specs(SPECS)
     with open(STEP0, encoding="utf-8") as f:
         cfg = json.load(f)
-    with open(f"{cfg['out']}/state.json", encoding="utf-8") as f:
-        state = json.load(f)
     by_label = {h["label"]: h for h in cfg["heroes"]}
+    allowed = set()
+    for hero, _, _, league in HEROES.values():
+        allowed |= {label for label, _ in read_field(league) if label != hero}
+    extra = sorted(set(specs) - allowed)
+    assert not extra, f"{SPECS}: lines for lists that are no hero's opponent: {extra}"
     others = [label for label, _ in read_field(LEAGUE) if label != HERO]
     assert others, LEAGUE
-    for label in others:
-        h = by_label[label]
-        want = f"mcts:{state[h['key']]['n']}+plan+setnet={h['net']}+netmid+netany"
-        assert specs.get(label) == want, f"{SPECS}: {label} is {specs.get(label)!r}, step 0 ended with {want!r}"
+    missing = [label for label in others if label not in specs]
+    assert not missing, f"{SPECS}: no line for {missing}"
+    state_path = f"{cfg['out']}/state.json"
+    if os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as f:
+            state = json.load(f)
+        for label in others:
+            h = by_label[label]
+            want = f"mcts:{state[h['key']]['n']}+plan+setnet={h['net']}+netmid+netany"
+            assert specs[label] == want, f"{SPECS}: {label} is {specs[label]!r}, step 0 ended with {want!r}"
+    else:
+        assert DRY, f"{state_path}: step 0's state is not here"
+        say(f"dry run: {state_path} is not here, the specs are not compared with step 0's state")
     return {label: specs[label] for label in others}
 
 
@@ -146,7 +163,12 @@ CONTROL_NET = f"analysis/scaling/models/net-{CONTROL}.npz"
 CHAIN_G5 = f"analysis/scaling/models/net-pilot-{DECK}-bot-g5.npz"    # the chain is over: nothing of it is still to train
 for must in (PREV_NET, CONTROL_NET, CHAIN_G5):
     assert DRY or os.path.exists(must), must
-OPP = check_specs() if ARM == "league" and not DRY else {}
+OPP = check_specs() if ARM == "league" else {}
+OPPFILE = f"{HOME}/opp-specs.txt"               # this hero's opponents alone: the file the self-play reads
+if OPP and not DRY:
+    with open(OPPFILE, "w", encoding="utf-8") as f:
+        f.write(f"# the opponents of {HERO} in the league arm's self-play ({SPECS}, checked against step 0)\n")
+        f.writelines(f"{label}|{spec}\n" for label, spec in OPP.items())
 HSPEC = f"mcts:{prev_n}+plan+setnet={PREV_NET}+netmid+netany"
 say(f"start {NAME}: hero {HERO} arm {ARM} self {SELF} hero-spec {HSPEC} train {TRAIN} gate {GATE} time {TIME} "
     f"workers {W}")
@@ -158,7 +180,7 @@ if len(glob.glob(f"{out}/rec-*.jsonl.gz")) < 10:
     play = ["analysis/process/pilot_league_play.py", "--pool", LEAGUE, "--hero", HERO, "--hero-spec", HSPEC,
             "--spec", "mcts:100+plan", "--base", str(SELF), "--stride", "2", "--shards", "0", "10",
             "--per-shard", "1000", "--workers", str(W), "--every", "500", "--out", out]
-    run(play + (["--opp-specs", SPECS] if ARM == "league" else []))
+    run(play + (["--opp-specs", OPPFILE] if ARM == "league" else []))
 if not DRY and len(glob.glob(f"{out}/rec-*.jsonl.gz")) < 10:
     say("self-play incomplete")
     sys.exit(1)

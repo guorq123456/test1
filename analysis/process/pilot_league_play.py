@@ -2,7 +2,7 @@
 
     py analysis/process/pilot_league_play.py --pool analysis/pilot/fields/league4.txt --hero glory/FOREST-1 \
         --hero-spec "mcts:N+plan+setnet=NET+netmid+netany" --spec mcts:100+plan \
-        --opp-specs analysis/pilot/fields/league4-specs.txt --base S --shards 0 10 --workers 22 --out DIR
+        --opp-specs runs/pilot-DECK-bot-g1/league/opp-specs.txt --base S --shards 0 10 --workers 22 --out DIR
 
 `svsim.learn.scaledata play --pool --hero --hero-spec` with one difference: an opponent whose label has a line in
 --opp-specs (`label|spec`) plays that spec, the others --spec. Shards, games, deals, seats, agent seeds, the
