@@ -1,0 +1,5 @@
+# league4.txt without glory/FOREST-1: the three lists 茄子 posted, for the heroes that do not meet glory/FOREST-1
+# (analysis/pilot/EGG3.md: that list is a hero only, never an opponent). Deck codes as in league4.txt.
+egg/RUNE-1|1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8
+egg/SWORD-1|1.2.cEZs.cEZs.cEZs.eXnk.eXnk.eXnu.eXnu.evi-.evi-.evi-.ewCE.ewCE.ewCE.ewCO.ewCO.ewCO.fDkE.fIQE.fIck.fIck.fIck.fh1O.f-LA.f-LA.f-LA.g2is.g2is.g2is.g2yU.g2yU.g2yU.g3C6.g3C6.g3C6.g3FE.g3FE.g3FE.g3Rk.g3Rk.g3Rk
+egg/DRAGON-1|1.4.cJl6.cJl6.cJl6.e4IE.eDme.eDme.eDme.eE3E.eE3E.eE3E.eEFk.eEFk.eEFk.eEFu.eEFu.eEFu.ecTk.ecgE.ecgE.ecgE.ecgO.ecgO.ecgO.e_4k.e_4k.e_4k.fDkE.fN08.fN08.fN08.fNIk.fNIk.fNVO.fNVO.fNVO.flvu.flvu.flvu.g8KE.g8KE

@@ -1,5 +1,5 @@
-# The four lists with a pilot trained on this line (analysis/pilot/EGG.md, EGG2.md), for the pilot field
-# (analysis/pilot/EGG3.md): each in turn is the hero, the other three the opponents. Deck codes as in
+# The four lists with a pilot trained on this line (analysis/pilot/EGG.md, EGG2.md): the pilot field of glory/FOREST-1
+# (analysis/pilot/EGG3.md), the hero here; the other three are its opponents (theirs: league3-egg.txt). Deck codes as in
 # bot-frozen7-glory-forest.txt, bot-frozen7-egg-rune.txt, bot-frozen7-egg-sword.txt, bot-frozen7-egg-dragon.txt.
 glory/FOREST-1|1.1.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM
 egg/RUNE-1|1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8

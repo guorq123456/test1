@@ -3,8 +3,9 @@
     py analysis/process/pilot_league_win.py DECK ARM GEN WORKERS     e.g.  ... gloryforest league 4 22
 
 DECK is gloryforest or eggrune; GEN is 4 or 5; ARM is
-  league  the hero self-plays against the other lists of analysis/pilot/fields/league4.txt, each piloted by its own
-          pilot (analysis/pilot/fields/league4-specs.txt, frozen);
+  league  the hero self-plays against the other lists of its league field (glory/FOREST-1: league4.txt; egg/RUNE-1:
+          league3-egg.txt, because glory/FOREST-1 is a hero only), each piloted by its own pilot
+          (analysis/pilot/fields/league-specs.txt: step 0's pilots, frozen; checked against step 0's state);
   decks   the same lists, piloted by mcts:100+plan.
 Everything else is pilot_next_win.py's generation: 10 x 1000 games with the hero piloted by the previous net (g3 of
 the chain for GEN 4, this arm's g4 for GEN 5) at its gate's N, the net trained fresh on g1 to g3 and this arm's
@@ -12,8 +13,10 @@ generations with g1's holdout, the time match, the gate of 300 pairs against mct
 training field, the equal-CPU rerun over 1.08. After the gate, the control's net of the same generation
 (net-pilot-DECK-bot-gGEN, trained against the training field) plays the same deals at the same N, paired with it.
 Seeds inside the deck's bank: league g4 self-play +14000, g5 +16000; decks g4 +21000, g5 +23000; the gate +1000 and
-the time match +1900 after each. The arm has its own folders in g1's run directory (enc-ARM, tok-ARM, mid-ARM), so
-the chain's own files are untouched. Run from the repo root (with PYTHONPATH set to it); resumable.
+the time match +1900 after each. The arm's games and encodings live in a folder of their own, runs/pilot-DECK-bot-g1/ARM
+(rec-<seed>, enc, tok, mid), which the chain's drivers do not look into; its logs go beside the chain's under names of
+their own. A dry run (a fifth argument) only prints its commands to logs/NAME.dry.log. Run from the repo root (with
+PYTHONPATH set to it); resumable.
 """
 import glob
 import json
@@ -27,11 +30,14 @@ import time
 
 import fastfit                                   # beside this file
 
-HEROES = {"gloryforest": ("glory/FOREST-1", 97520000, "analysis/pilot/fields/bot-frozen7-glory-forest.txt"),
-          "eggrune": ("egg/RUNE-1", 97580000, "analysis/pilot/fields/bot-frozen7-egg-rune.txt")}
+# key: (hero, seed bank, its training field, its league field: glory/FOREST-1 is never an opponent, EGG3.md)
+HEROES = {"gloryforest": ("glory/FOREST-1", 97520000, "analysis/pilot/fields/bot-frozen7-glory-forest.txt",
+                          "analysis/pilot/fields/league4.txt"),
+          "eggrune": ("egg/RUNE-1", 97580000, "analysis/pilot/fields/bot-frozen7-egg-rune.txt",
+                      "analysis/pilot/fields/league3-egg.txt")}
 ARMS = {"league": 14000, "decks": 21000}         # the arm's g4 self-play inside the bank; g5 is 2000 further
-LEAGUE = "analysis/pilot/fields/league4.txt"
-SPECS = "analysis/pilot/fields/league4-specs.txt"
+SPECS = "analysis/pilot/fields/league-specs.txt"
+STEP0 = "analysis/pilot/league4-step0.json"      # step 0's config; its state.json holds each pilot's final N
 DECK, ARM, GEN, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 DRY = len(sys.argv) > 5
 assert DECK in HEROES and ARM in ARMS and GEN in (4, 5), "DECK gloryforest|eggrune, ARM league|decks, GEN 4|5"
@@ -41,7 +47,7 @@ if os.name == "nt":
     k32.GetCurrentProcess.restype = ctypes.c_void_p
     k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
     k32.SetPriorityClass(k32.GetCurrentProcess(), 0x4000)   # below normal; children inherit
-HERO, BANK, FIELD = HEROES[DECK]
+HERO, BANK, FIELD, LEAGUE = HEROES[DECK]
 RUN = f"runs/pilot-{DECK}-bot-g1"
 NAME = f"pilot-{DECK}-bot-{ARM}-g{GEN}"
 PREV = f"pilot-{DECK}-bot-g3" if GEN == 4 else f"pilot-{DECK}-bot-{ARM}-g4"
@@ -49,11 +55,14 @@ CONTROL = f"pilot-{DECK}-bot-g{GEN}"
 SELF = BANK + ARMS[ARM] + 2000 * (GEN - 4)
 GATE, TIME = SELF + 1000, SELF + 1900
 TRAIN = [BANK, BANK + 3000, BANK + 5000] + [BANK + ARMS[ARM] + 2000 * i for i in range(GEN - 3)]
-ENC, TOK, MID = f"{RUN}/enc-{ARM}", f"{RUN}/tok-{ARM}", f"{RUN}/mid-{ARM}"
+HOME = f"{RUN}/{ARM}"                           # not rec-*: the chain's drivers glob RUN/rec-*/ into their enc/
+ENC, TOK, MID = f"{HOME}/enc", f"{HOME}/tok", f"{HOME}/mid"
 ENV = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUTF8="1")
 os.makedirs(f"{RUN}/logs", exist_ok=True)
-os.makedirs(ENC, exist_ok=True)
-LOG = open(f"{RUN}/logs/{NAME}.log", "a", encoding="utf-8")  # noqa: SIM115
+if not DRY:
+    os.makedirs(ENC, exist_ok=True)
+# a dry run never writes the real log: the next generation reads its hero's N from there
+LOG = open(f"{RUN}/logs/{NAME}{'.dry' if DRY else ''}.log", "a", encoding="utf-8")  # noqa: SIM115
 
 
 def say(s):
@@ -110,16 +119,41 @@ def paired(a_path, b_path):
     return len(keys), 100 * m, 196 * sd / math.sqrt(len(d))
 
 
+def check_specs():
+    """The league arm's opponents: every other list of the league field has a line in SPECS, and the line is the
+    pilot step 0 ended with (its config's net, its state's final N). Anything else stops the run: an opponent
+    without a line would silently play mcts:100+plan."""
+    from pilot_field_gate import read_specs                  # beside this file
+    from svsim.tools.deckgate import read_field
+    specs = read_specs(SPECS)
+    with open(STEP0, encoding="utf-8") as f:
+        cfg = json.load(f)
+    with open(f"{cfg['out']}/state.json", encoding="utf-8") as f:
+        state = json.load(f)
+    by_label = {h["label"]: h for h in cfg["heroes"]}
+    others = [label for label, _ in read_field(LEAGUE) if label != HERO]
+    assert others, LEAGUE
+    for label in others:
+        h = by_label[label]
+        want = f"mcts:{state[h['key']]['n']}+plan+setnet={h['net']}+netmid+netany"
+        assert specs.get(label) == want, f"{SPECS}: {label} is {specs.get(label)!r}, step 0 ended with {want!r}"
+    return {label: specs[label] for label in others}
+
+
 prev_n = int(last(r"N (\d+) in-gate ratio", f"{RUN}/logs/{PREV}.log")) if not DRY else 55
 PREV_NET = f"analysis/scaling/models/net-{PREV}.npz"
 CONTROL_NET = f"analysis/scaling/models/net-{CONTROL}.npz"
-assert DRY or (os.path.exists(PREV_NET) and os.path.exists(CONTROL_NET)), (PREV_NET, CONTROL_NET)
-assert DRY or ARM != "league" or os.path.exists(SPECS), SPECS
+CHAIN_G5 = f"analysis/scaling/models/net-pilot-{DECK}-bot-g5.npz"    # the chain is over: nothing of it is still to train
+for must in (PREV_NET, CONTROL_NET, CHAIN_G5):
+    assert DRY or os.path.exists(must), must
+OPP = check_specs() if ARM == "league" and not DRY else {}
 HSPEC = f"mcts:{prev_n}+plan+setnet={PREV_NET}+netmid+netany"
 say(f"start {NAME}: hero {HERO} arm {ARM} self {SELF} hero-spec {HSPEC} train {TRAIN} gate {GATE} time {TIME} "
     f"workers {W}")
+say(f"opponents ({LEAGUE}): " + ("; ".join(f"{k} {v}" for k, v in OPP.items()) if ARM == "league" else
+                                 "every other list, mcts:100+plan"))
 
-out = f"{RUN}/rec-{SELF}"
+out = f"{HOME}/rec-{SELF}"
 if len(glob.glob(f"{out}/rec-*.jsonl.gz")) < 10:
     play = ["analysis/process/pilot_league_play.py", "--pool", LEAGUE, "--hero", HERO, "--hero-spec", HSPEC,
             "--spec", "mcts:100+plan", "--base", str(SELF), "--stride", "2", "--shards", "0", "10",
@@ -128,7 +162,9 @@ if len(glob.glob(f"{out}/rec-*.jsonl.gz")) < 10:
 if not DRY and len(glob.glob(f"{out}/rec-*.jsonl.gz")) < 10:
     say("self-play incomplete")
     sys.exit(1)
-for f in [x for b in TRAIN for x in glob.glob(f"{RUN}/rec-{b}/rec-*.jsonl.gz")] + glob.glob(f"{RUN}/holdout/rec-*.jsonl.gz"):
+CHAIN = [BANK, BANK + 3000, BANK + 5000]         # g1 to g3 of the chain, in RUN; the arm's own are in HOME
+sources = [x for b in TRAIN for x in glob.glob(f"{RUN if b in CHAIN else HOME}/rec-{b}/rec-*.jsonl.gz")]
+for f in ([] if DRY else sources + glob.glob(f"{RUN}/holdout/rec-*.jsonl.gz")):
     dst = os.path.join(ENC, os.path.basename(f))
     if not os.path.exists(dst):
         shutil.copy(f, dst)
