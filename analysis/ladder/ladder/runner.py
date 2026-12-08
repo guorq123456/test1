@@ -123,6 +123,10 @@ def tb(limit=8) -> str:
 # --- strategies ----------------------------------------------------------------------------------------------
 
 def make_strategy(spec: str, seed: int):
+    if spec.startswith(("review:", "budget:")):
+        from ladder.review_coach import CoachReview
+        mode, inner = spec.split(":", 1)
+        return CoachReview(make_strategy(inner, seed), seed, budget_only=mode == "budget")
     if spec.startswith("bot:"):
         from ladder.strategy import BotStrategy
         return BotStrategy(spec[4:], seed=seed)

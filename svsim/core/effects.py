@@ -2,7 +2,8 @@
 
 Each primitive applies one game action and then destroys any follower left at
 0 defense, queueing Last Words. Triggers are only queued here; the engine
-resolves the queue (first in, first out) after each action.
+resolves the queue after each action. Enqueue preserves arrival order among
+ordinary triggers and gives pending Fanfares precedence.
 """
 from __future__ import annotations
 
@@ -51,7 +52,25 @@ def enqueue(state: GameState, hook: str, source: CardInstance, controller: int,
         ctx = Ctx(state, source, controller, **choices)
         if hook in s.queue_checks and not s.queue_condition(hook, ctx):
             continue
-        state.queue.append(Trigger(hook, ctx, s, zone))
+        trigger = Trigger(hook, ctx, s, zone)
+        if state.queue and hook == "fanfare":
+            for i, pending in enumerate(state.queue):
+                if pending.hook != "fanfare":
+                    state.queue.insert(i, trigger)
+                    break
+            else:
+                state.queue.append(trigger)
+        elif state.queue and hook in s.queue_before:
+            cid, later_hook = s.queue_before[hook]
+            for i, pending in enumerate(state.queue):
+                if (pending.hook == later_hook and pending.ctx.source is not None
+                        and pending.ctx.source.defn.card_id == cid):
+                    state.queue.insert(i, trigger)
+                    break
+            else:
+                state.queue.append(trigger)
+        else:
+            state.queue.append(trigger)
 
 
 def emit(state: GameState, hook: str, player: int | None = None,
@@ -100,8 +119,10 @@ def add_trait(inst: CardInstance, trait: str) -> None:
 
 
 def unselectable(inst: CardInstance) -> bool:
-    """Can't be selected by enemy abilities: Ambush, Aura, Earth Sigil amulets."""
-    return bool(inst.keywords & UNSELECTABLE) or (inst.defn.is_amulet and has_trait(inst, EARTH_SIGIL))
+    """Can't be selected by enemy abilities: Ambush, Aura, Earth Sigil and Clue amulets."""
+    return bool(inst.keywords & UNSELECTABLE) or (
+        inst.defn.is_amulet and (has_trait(inst, EARTH_SIGIL) or has_trait(inst, CLUE))
+    )
 
 
 def selectable_enemies(state: GameState, chooser: int) -> list[CardInstance]:
@@ -150,8 +171,8 @@ def leader_area_card(state: GameState, player: int, defn: CardDef) -> CardInstan
 
 
 def no_duplicates_in_deck(p: PlayerState) -> bool:
-    ids = [c.defn.card_id for c in p.deck]
-    return len(ids) == len(set(ids))
+    cards = p.deck_view()
+    return len(cards) == len({card.defn.name for card in cards})
 
 
 # --- damage, healing, stats -------------------------------------------------------
@@ -207,16 +228,17 @@ def split_damage(state: GameState, player: int, amount: int, source: CardInstanc
     taking up to its defense. Leftover goes to the leader, or to the last follower
     if only followers are affected."""
     followers = list(state.players[player].followers)
+    dealt = 0
     for i, f in enumerate(followers):
         if amount <= 0:
             break
         last = i == len(followers) - 1
         share = amount if (last and followers_only) else min(amount, max(f.life, 0))
-        hit_follower(state, f, share)
+        dealt += hit_follower(state, f, share)
         amount -= share
     if amount > 0 and not followers_only:
-        hit_leader(state, player, amount)
-    if source is not None and source.keywords & Keyword.AMBUSH:
+        dealt += hit_leader(state, player, amount)
+    if dealt and source is not None and source.keywords & Keyword.AMBUSH:
         lose_keywords(source, Keyword.AMBUSH)
     check_deaths(state)
 

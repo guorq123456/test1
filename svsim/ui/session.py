@@ -140,10 +140,31 @@ PILOTS = {(level, key): spec for key in PILOT_MODELS for level in ("normal", "st
 RATINGS = Path(__file__).resolve().parent / "ratings.json"
 
 
-def level_spec(level: str, you: str | None = None, opponent: str | None = None) -> str:
+def level_spec(level: str, you: str | None = None, opponent: str | None = None, ai_cards=None) -> str:
     """The spec `level` plays when the player has `you` and the AI `opponent` (MATCHUPS, else LEVELS; when either deck
     is no DECKS key, a custom deck: the pilot of the AI's deck where it is one of the bot's decks with a pilot
     ("bot/<key>", PILOTS), else GENERIC; a spec that is no level plays as itself)."""
+    if level in ("normal", "coach"):
+        from svsim.ui import league_coach
+        fallback = level_spec("normal-frozen", you, opponent)
+        if not league_coach.available():
+            return fallback
+        if ai_cards is None and opponent in DECKS:
+            ai_cards = decks.build(DECKS[opponent][1])
+        if ai_cards is None and isinstance(opponent, str) and opponent.startswith("bot/"):
+            if opponent == "bot/" + league_coach.PROMOTED_RECEIPT:
+                promoted = league_coach.promoted_deck()
+                ai_cards = list(promoted[1].elements()) if promoted else None
+            else:
+                from svsim.ui.deckbuilder import bot_decks, deck_from
+                listing = next((d for d in bot_decks()["decks"] if "bot/" + d["key"] == opponent), None)
+                ai_cards = deck_from(listing) if listing else None
+        if ai_cards is None:
+            return fallback
+        select = league_coach.select_default if level == "normal" else league_coach.select
+        return select(ai_cards, fallback)
+    if level == "normal-frozen":
+        level = "normal"
     if (you not in DECKS or opponent not in DECKS) and level in GENERIC:
         if isinstance(opponent, str) and opponent.startswith("bot/") and (level, opponent[4:]) in PILOTS:
             return PILOTS[(level, opponent[4:])]
@@ -205,7 +226,7 @@ def bot_info(level: str, spec: str, deck: str | None = None) -> dict:
     from svsim.build import commit
     from svsim.tools.arena import VERSIONS
     info = ratings()
-    return {"level": level if level in LEVELS else None,
+    return {"level": level if level in LEVELS or level == "coach" else None,
             "version": next((k for k, v in VERSIONS.items()
                              if (v == spec or k == spec) and not k.startswith("level-")), None),
             "spec": spec, "build": commit(), "commit": info["commit"],
@@ -264,7 +285,8 @@ class Session:
         order = None if first in (None, "random") else (0 if first == "you" else 1)
         self.state = new_game(mine, theirs, seed=seed, first=order)
         self.reviewing = False
-        spec = level_spec(level, you, opponent)
+        from svsim.ui import league_coach
+        spec = level_spec(level, you, opponent, ai_cards=theirs)
         self.record = records.new_record(mine, theirs, seed, self.state.first, spec, first_arg=order)
         self.record["names"] = [you, opponent]
         self.record["labels"] = [my_name, their_name]
@@ -273,16 +295,23 @@ class Session:
             self.record["bot"]["generic"] = True
         if spec == PILOTS.get((level, opponent[4:])):                 # the AI's deck's own pilot
             self.record["bot"]["pilot"] = opponent[4:]
-        from svsim.tools.arena import make_agent
-        self.ai = make_agent(spec, seed)
+        if spec.startswith("coach:"):
+            self.record["bot"]["coach"] = spec.split(":")[1]
+        elif level == "coach":
+            self.record["bot"]["coach"] = None
+        self.ai = league_coach.new_agent(spec, seed, self.state)
         self.decks = (my_name, their_name)
         self.log = [f"对局开始：你用{self.decks[0]}，AI 用{self.decks[1]}；你{'先手' if self.state.first == 0 else '后手'}。"]
+        if spec.startswith("coach:"):
+            self.log.append("AI 使用联赛打法 " + self.record["bot"]["coach"] + "。")
+        elif level == "coach":
+            self.log.append("这副牌使用普通档打法。")
         return self.view()
 
     def resume(self, record: dict) -> dict:
         """Carry on a saved game: replay its actions (the engine is deterministic)."""
         from svsim.core.actions import from_dict
-        from svsim.tools.arena import make_agent
+        from svsim.ui.league_coach import new_agent
         self.decks = deck_names(record)
         self.reviewing = False
         self.state = records.start(record)
@@ -290,12 +319,15 @@ class Session:
         from svsim.build import commit
         if record.get("bot") and record["bot"].get("build") != commit():   # carried on by another build
             self.record["bot"] = {**record["bot"], "resumed_build": commit()}
-        self.ai = make_agent(record["ai"], record["seed"])
+        self.ai = new_agent(record["ai"], record["seed"], self.state)
         self.log = ["继续之前没下完的对局。"]
         for data in record["actions"]:
             action = from_dict(data)
             if action not in legal_actions(self.state):
                 raise ValueError("这局的记录对不上，没法继续")
+            if hasattr(self.ai, "tracker") and self.state.active == 1:
+                # Rebuild the coach's RNG and turn-local plans from its original public decisions.
+                self.ai.act(self.state, legal_actions(self.state))
             self._apply(action, "你" if self.state.active == 0 else "AI")
         return self.view()
 
@@ -312,7 +344,12 @@ class Session:
             self.log.append(f"{who}：{text}")
         records.add(self.record, action)
         turn = self.state.turn
+        tracker = getattr(self.ai, "tracker", None)
+        if tracker is not None:
+            tracker.before(self.state)
         apply(self.state, action)
+        if tracker is not None:
+            tracker.after(self.state)
         if self.state.over:
             self.record["winner"] = self.state.winner
             self.log.append({0: "你赢了！", 1: "AI 赢了。"}.get(self.state.winner, "平局。"))
@@ -429,6 +466,12 @@ class Session:
         out = ratings()
         out["generic"] = GENERIC
         out["pilots"] = pilots_info()
+        from svsim.ui.league_coach import available, promoted_deck
+        out["league_coaches"] = available()
+        promoted = promoted_deck()
+        if promoted:
+            row, _ = promoted
+            out["normal_coach"] = {"receipt": row["receipt"], "deck": row["deck"]}
         return out
 
     # --- the player's own decks (ui.deckbuilder) -----------------------------------------
@@ -447,6 +490,12 @@ class Session:
         out = bot_decks()
         for d in out["decks"]:
             d["pilot"] = d["key"] in PILOT_MODELS
+        from svsim.ui.league_coach import promoted_deck
+        promoted = promoted_deck()
+        if promoted:
+            row, _ = promoted
+            out["decks"].append({"key": row["receipt"], "name": row["receipt"], "code": row["deck"],
+                                 "craft": row["craft"], "problems": [], "pilot": False})
         return out
 
     def code(self) -> str:

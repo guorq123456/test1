@@ -27,7 +27,6 @@ OPENING_HAND = 4
 EVOLVE_TURN = {True: 5, False: 4}         # own turn evolution unlocks: going first / second
 SUPER_EVOLVE_TURN = {True: 7, False: 6}
 BONUS_REFRESH_TURN = 6                    # second player's Bonus PP refreshes on own turn 6
-MAX_FUSE_CHOICES = 32                     # cap on distinct fuse combinations offered
 
 
 def new_game(deck0: list[CardDef], deck1: list[CardDef], seed: int | None = None,
@@ -269,10 +268,8 @@ def _fuse_actions(state: GameState, p: PlayerState) -> list[Action]:
         if script.fuse_filter is None or card.fused_turn == state.turn:
             continue
         candidates = [c.uid for c in p.hand if c is not card and script.fuse_filter(c)]
-        combos = []
-        for k in range(1, len(candidates) + 1):
-            combos += combinations(candidates, k)
-        for combo in _distinct(state, p.index, combos)[:MAX_FUSE_CHOICES]:
+        combos = chain.from_iterable(combinations(candidates, k) for k in range(1, len(candidates) + 1))
+        for combo in _distinct(state, p.index, combos):
             actions.append(Fuse(card.uid, combo))
     return actions
 
@@ -307,16 +304,18 @@ def apply(state: GameState, action: Action) -> None:
         state.phase = Phase.OVER
 
 
-def resolve_queue(state: GameState) -> None:
-    """Resolve queued triggers first in, first out. Triggers queued while resolving
-    go to the back. A trigger fizzles if its source is no longer where it was
-    (in play, in hand, ...); Last Words, spells and "when discarded" always resolve."""
-    while state.queue and state.winner is None:
-        trigger = state.queue.popleft()
-        if not state.in_zone(trigger.ctx.source, trigger.zone):
-            continue
+def _resolve_trigger(state: GameState, trigger: Trigger) -> None:
+    if state.in_zone(trigger.ctx.source, trigger.zone):
         getattr(trigger.script, trigger.hook)(trigger.ctx)
         E.check_deaths(state)
+
+
+def resolve_queue(state: GameState) -> None:
+    """Resolve triggers in the order set by enqueue. Each ability finishes before
+    the next one begins. A trigger with a zone requirement fizzles if its source
+    has left that zone."""
+    while state.queue and state.winner is None:
+        _resolve_trigger(state, state.queue.popleft())
     if state.winner is not None:
         state.queue.clear()
 
@@ -387,6 +386,16 @@ def _start_turn(state: GameState) -> None:
         card.attacks_made = 0
     for card in p.leader_area + p.field:          # leader area first, then field; oldest first
         if card.countdown is not None:
+            # Resolve just the confirmed priority interaction. Draining the
+            # whole queue here would fire unrelated Last Words before Invoke.
+            before = script_for(card.defn.card_id).before_countdown
+            while before and state.queue and state.winner is None:
+                pending = next((t for t in state.queue if t.ctx.source is not None
+                                and (t.ctx.source.defn.card_id, t.hook) in before), None)
+                if pending is None:
+                    break
+                state.queue.remove(pending)
+                _resolve_trigger(state, pending)
             card.countdown -= 1
             if card.countdown <= 0:
                 # Its start-of-turn ability still activates on the turn the count reaches 0

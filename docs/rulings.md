@@ -30,6 +30,13 @@ set 10 审计、Salem 的裁定；每条的实现位置和测试由逐行核对�
 | R-13 | 天噬抢劫犯的 PP 上限 +1 | 条件式：弃掉一张证据护符才 +1（dragon.py:543-545、623-624）。收集的显现没有 PP 上限效果，它的条件部分是「抽一张原始费用 5 以上的牌」（dragon.py:609-613），初稿把两张卡写在一起是错的 | 推断，置信 0.9：官方文本 32 个「if…, A. B.」块、斯洛士等三例证明分句仍是条件式；翻转实验：无条件会让 DFM 龙族 +12.5±2.7 | 是 | tests/test_set10_dragon.py::test_obliviationist_mugger_ramps_only_with_a_clue、test_collection_manifest_without_a_clue_only_damages |
 | R-14 | 人灭三恶·兰佩吉的「最大体力减半」 | 向上取整（portal.py:615） | 推断，影响小 | 是 | 现有测试只减半 20，没测奇数；补钉（2026-11-02）：tests/test_rulings_pins.py::test_r14_halving_an_odd_max_defense_rounds_up |
 
+<a id="r-15"></a>
+
+**R-15　入场曲与大游戏世界的结算顺序**
+
+2026-12-02，Salem 裁定：「鸟兽陈述，好奇的老鼠结算全部早于大游戏世界，入场曲结算有最高优先级」。
+鸟兽述怀为卡表正式名称。每个能力完整结算，等待中的入场曲（含再次发动的入场曲）优先。好奇的老鼠在进场时检查己方其他原始一费卡（包含护符），满足条件的加成先于大游戏世界推进倒数。鸟兽述怀先尝试召唤物证并给予纹章。回合开始时，述怀纹章召唤老鼠以及老鼠的进场能力，均先于世界的自然倒数。此时满场便召唤失败，世界即将离场也一样。世界的打牌触发条件在使用卡牌时检查。例见 `tests/test_forest_event_order.py`、`tests/test_set10_forest.py` 及 `tests/test_cards_neutral.py::test_repeated_fanfare_finishes_game_before_pending_world_countdown`。
+
 ## B. 卡牌细节
 
 | 编号 | 对象 | 结论 | 依据 | 钉住 | 测试 / 实现 |

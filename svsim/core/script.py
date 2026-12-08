@@ -118,6 +118,11 @@ class CardScript:
     ignores_ward: bool = False           # "Ignores Ward": can attack past enemy Ward
     suppresses_fanfare: bool = False     # in play: allied followers' Fanfare and Enhance don't activate
     queue_checks: tuple[str, ...] = ()   # hooks whose condition is checked when they trigger
+    # Exceptional precedence between pending abilities. Key: this hook;
+    # value: (card id, hook) it must precede. Ordinary triggers retain FIFO order.
+    queue_before: dict[str, tuple[int, str]] = {}
+    # Queued effects that precede this amulet's natural start-of-turn countdown.
+    before_countdown: tuple[tuple[int, str], ...] = ()
 
     def queue_condition(self, hook: str, ctx: Ctx) -> bool:
         """For hooks in queue_checks: whether the ability triggers at all. Checked

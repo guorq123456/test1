@@ -542,6 +542,19 @@ def test_omegotep_fourth_ability_activates_the_fanfare_again():
     assert p.pp == 4 and opp.leader_hp == 18
 
 
+def test_repeated_fanfare_finishes_game_before_pending_world_countdown():
+    state = fresh(pp=9)
+    state.players[1].leader_hp = 2
+    world = put(state, 0, neutral.WORLD_OF_GAMES)
+    world.countdown = 1
+    put(state, 1, neutral.OMEGOTEP)  # matches the base cost of the played card
+    omegotep = give(state, 0, neutral.OMEGOTEP)
+    state.rng = FixedRng([(2, 3), (1, 2)])
+    apply(state, PlayCard(omegotep.uid))
+    assert state.winner == 0
+    assert world in state.players[0].field and world.countdown == 1
+
+
 def test_omegotep_super_evolve_replicates_the_fanfare():
     state = fresh(pp=5)
     state.players[0].pp = 0

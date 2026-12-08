@@ -13,3 +13,9 @@ replays/
 
 # Builds of the in-browser version (python -m svsim.tools.web --build)
 dist/
+/analysis/ladder/coachpack/
+# host: the files removed as player data; keep them out if restored locally
+/svsim/ui/coach-roster.json
+/analysis/ladder/ladder/challenger-policy.json
+/analysis/ladder/ladder/challenger-value.json
+/runs/codex-*/

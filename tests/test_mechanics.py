@@ -391,6 +391,19 @@ def test_split_damage_oldest_first():
     assert b.fate == DESTROYED and state.players[1].leader_hp == 14
 
 
+def test_split_damage_only_breaks_ambush_when_damage_is_dealt():
+    state = start()
+    source = put(state, 0, demo.SHADE)
+    E.split_damage(state, 1, 3, source)
+    assert source.has(Keyword.AMBUSH)
+    defender = put(state, 1, demo.GIANT)
+    E.give_keywords(defender, Keyword.BARRIER)
+    E.split_damage(state, 1, 3, source)
+    assert source.has(Keyword.AMBUSH) and defender.life == defender.max_life
+    E.split_damage(state, 1, 3, source)
+    assert not source.has(Keyword.AMBUSH) and defender.life == defender.max_life - 3
+
+
 def test_banish_on_leave_indestructible_and_damage_cap():
     state = start()
     ghost = put(state, 0, GHOST)

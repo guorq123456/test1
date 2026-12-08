@@ -1162,12 +1162,12 @@ def _fuse_legal(state: GameState, action: Fuse) -> bool:
         return False
     script = script_for(card.defn.card_id)
     fodder = [c for c in p.hand if c.uid in action.cards and c is not card]
-    return script.fuse_filter is not None and len(fodder) == len(set(action.cards)) == len(action.cards) \
+    return bool(action.cards) and script.fuse_filter is not None and len(fodder) == len(set(action.cards)) == len(action.cards) \
         and all(script.fuse_filter(c) for c in fodder)
 
 
 def _legal(state: GameState, action) -> bool:
-    if isinstance(action, Fuse):         # built directly: the engine lists only some fuse choices
+    if isinstance(action, Fuse):         # a plan can name an interchangeable copy of a material
         return _fuse_legal(state, action)
     if isinstance(action, PlayCard):     # the engine lists one of identical cards: any copy will do
         card = state.in_hand(state.active, action.uid)

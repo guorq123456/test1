@@ -365,9 +365,14 @@ class InquiringMischief(CardScript):
     """When this follower enters the field, if there are at least 2 other 1-base-cost
     allied cards on the field, give it +2/+1. Rush."""
 
+    queue_checks = ("on_enter",)
+    queue_before = {"on_enter": (10503210, "on_play")}  # before World of Games advances
+
+    def queue_condition(self, hook, ctx):
+        return _one_cost_allies(ctx, exclude=ctx.source) >= 2
+
     def on_enter(self, ctx):
-        if _one_cost_allies(ctx, exclude=ctx.source) >= 2:
-            E.buff(ctx.state, ctx.source, 2, 1)
+        E.buff(ctx.state, ctx.source, 2, 1)
 
 
 @register(GARDEN_ELF.card_id)
@@ -382,6 +387,8 @@ class GardenElf(CardScript):
 @register(UNTAMED_TESTIMONY.card_id)
 class UntamedTestimony(CardScript):
     """Summon a Divine Evidence. Gain Crest: Untamed Testimony."""
+
+    queue_before = {"cast": (10503210, "on_play")}
 
     def cast(self, ctx):
         _summon(ctx, DIVINE_EVIDENCE)

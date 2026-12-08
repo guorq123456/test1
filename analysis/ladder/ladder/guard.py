@@ -15,7 +15,7 @@ So each worker, once it is set up, adds this hook (sys.addaudithook: it can't be
   nothing a player can't read anyway), the Python installation (standard library, site-packages), the folders on
   sys.path (listing only: the import machinery looks through them), and the job's own strategy modules (their
   .py and cached .pyc: imports, tracebacks). Another player's code, the pool's logs, the deal key, the arena's
-  host files are all outside.
+  host files are all outside. The optional practice UI's private coachpack is excluded from the repository allowance.
 Anything refused during a job voids it, like a tripwire change, and the worker is replaced (runner._worker); the
 reason names whose clock was on. The host's own code in a game does none of these (measured: LD-52 in LEDGER).
 
@@ -61,6 +61,7 @@ _seen: list = []                                   # what was refused during it
 _beat = [None]                                     # the runner's shared [what, since]: whose clock was on
 _job_files: set = set()                            # the job's strategy modules (normalised paths)
 _read_roots: tuple = ()
+_private_roots: tuple = ()
 _list_dirs: frozenset = frozenset()
 _installed = [False]
 
@@ -126,7 +127,7 @@ def _readable(q: str) -> bool:
         src = os.path.join(os.path.dirname(d), name.split(".")[0] + ".py")
         if src in _job_files:
             return True
-    return _under(q, _read_roots)
+    return not _under(q, _private_roots) and _under(q, _read_roots)
 
 
 def _hook(event, args):
@@ -150,7 +151,7 @@ def _hook(event, args):
         if isinstance(p, int):
             return                                  # a descriptor: its opening was checked
         q = _norm(p if p is not None else ".")
-        if q is None or not (q in _list_dirs or _under(q, _read_roots)):
+        if q is None or _under(q, _private_roots) or not (q in _list_dirs or _under(q, _read_roots)):
             _refuse(f"{event} {p!r}")
         return
     if event in BLOCK or event.startswith(BLOCK_PREFIX):
@@ -159,17 +160,21 @@ def _hook(event, args):
 
 def install() -> None:
     """Once per worker, after it is set up (its imports, the warm-up game, the tripwire's snapshot)."""
-    global _read_roots, _list_dirs
+    global _read_roots, _private_roots, _list_dirs
     if _installed[0]:
         return
     sys.dont_write_bytecode = True                  # an import during a game must not write a .pyc
     _read_roots = _roots()
+    # Includes verified private submissions, bytecode and in-progress installations.
+    _private_roots = (_norm(ROOT / "analysis/ladder/coachpack"),)
     _list_dirs = frozenset(q for q in (_norm(x or ".") for x in sys.path) if q)
     sys.addaudithook(_hook)
     _installed[0] = True
 
 
 def _module_file(spec: str) -> str | None:
+    if spec.startswith(("review:", "budget:")):
+        spec = spec.split(":", 1)[1]
     if not spec.startswith("py:"):
         return None
     import importlib.util

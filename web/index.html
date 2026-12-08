@@ -282,6 +282,7 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent);
         <button data-value="strong">强</button>
         <button data-value="max">最强</button>
         <button data-value="original">原始版</button>
+        <button data-value="coach" id="league-coach" hidden>联赛教练（实验）</button>
       </div>
       <div class="level-info" id="level-info"></div>
     </div>
@@ -484,11 +485,26 @@ document.querySelectorAll(".seg[data-name]").forEach(seg => {
 
 // The AI's class rating with the level and deck picked: each deck counted on its own from the anchor
 // (the ruler's strong level, CR 1300), measured by 100 games against each of the ruler's four decks.
-const LEVEL_NAMES = {fast: "快速档", normal: "普通档", strong: "强档", max: "最强档", original: "原始版"};
+const LEVEL_NAMES = {coach: "联赛教练", fast: "快速档", normal: "普通档", strong: "强档", max: "最强档", original: "原始版"};
 let ratings = null;
 function showLevelInfo() {
   const box = $("level-info");
   if (!ratings) { box.textContent = ""; return; }
+  if (choice.level === "coach") {
+    box.textContent = "按 AI 自己的牌表匹配联赛打法；没有相近牌表时使用普通档。强度待验证。";
+    box.title = "";
+    return;
+  }
+  if (choice.level === "normal" && ratings.normal_coach) {
+    const d = choice.opponent.startsWith("bot:") ? Decks.bots.find(x => "bot:" + x.key === choice.opponent)
+            : Decks.mine.find(x => "custom:" + x.id === choice.opponent);
+    const sameCards = code => code.split(".").slice(2).sort().join(".");
+    if (d?.code && sameCards(d.code) === sameCards(ratings.normal_coach.deck)) {
+      box.textContent = "普通档使用联赛打法。";  // host: submission id, deck and test result redacted
+      box.title = "";
+      return;
+    }
+  }
   const pilot = choice.opponent.startsWith("bot:") && (ratings.pilots || {})[choice.opponent.slice(4)];
   if (pilot && pilot.levels[choice.level]) {          // one of the bot's decks with a pilot of its own (session.PILOTS)
     const c = pilot.checks || {}, here = c[choice.level] || c.strong, u = c.unseen;
@@ -880,8 +896,9 @@ function describeFinished(body) {
   const names = labels.length ? labels.join(" 对 ") + " · " : "";
   const result = body.resigned ? "认输" : body.winner === 0 ? "你赢" : body.winner === 1 ? "AI 赢" : "平局";
   const marks = (body.record.mistakes || []).length;
-  const bot = body.record.bot, level = bot && {fast: "快速", normal: "普通", strong: "强", max: "最强", original: "原始版"}[bot.level];
-  const ai = level ? ` · AI ${level}${bot.version ? "（" + bot.version + "）" : ""}` : "";
+  const bot = body.record.bot, level = bot && {coach: "联赛教练", fast: "快速", normal: "普通", strong: "强", max: "最强", original: "原始版"}[bot.level];
+  const strategy = bot && (bot.coach || bot.version);
+  const ai = level ? ` · AI ${level}${strategy ? "（" + strategy + "）" : ""}` : "";
   return `${when} · ${names}${result}${ai} · ${body.moves} 步` + (marks ? ` · 已标 ${marks} 处失误` : "");
 }
 
@@ -1525,6 +1542,7 @@ function showDeckCode() {
     status(Backend.mode === "http" ? "已连接电脑上的模拟器。" : "模拟器已就绪。");
     $("start").disabled = false;
     try { ratings = await Backend.call("ratings"); } catch (e) { ratings = null; }
+    $("league-coach").hidden = !ratings?.league_coaches;
     Decks.boot(dbReady);
     showLevelInfo();
     offerResume(dbReady);

@@ -1,10 +1,11 @@
 """Forestcraft cards of set 10 (Deicide in Nacreheim) and Crest: Untamed Testimony."""
 from svsim.cards import demo, forest
-from svsim.cards.neutral import DIVINE_EVIDENCE
+from svsim.cards.neutral import DIVINE_EVIDENCE, WORLD_OF_GAMES
 from svsim.core import effects as E
 from svsim.core.actions import EndTurn, Evolve, PlayCard
-from svsim.core.engine import apply, resolve_queue
+from svsim.core.engine import apply, resolve_queue, selectable
 from svsim.core.enums import Keyword
+from svsim.core.script import Target, TargetSpec
 from svsim.core.state import DESTROYED, FIELD_LIMIT
 
 from helpers import count, give, put, set_pp, start, unlock_evolution
@@ -66,6 +67,16 @@ def test_inquiring_mischief_summoned_also_checks():
     assert (summoned.atk, summoned.life) == (3, 2)
 
 
+def test_mice_summoned_before_the_queue_resolves_check_separate_entry_boards():
+    state = fresh()
+    put(state, 0, demo.FOOTMAN)
+    first = E.summon(state, 0, forest.INQUIRING_MISCHIEF)
+    second = E.summon(state, 0, forest.INQUIRING_MISCHIEF)
+    resolve_queue(state)
+    assert (first.atk, first.life) == (1, 1)
+    assert (second.atk, second.life) == (3, 2)
+
+
 def test_debonair_dogsitter_summons_evidence_and_evolve_heals_with_two_one_costs():
     state = fresh()
     p = state.players[0]
@@ -114,6 +125,65 @@ def test_untamed_testimony_crest_summons_a_mischief_on_each_of_the_next_two_turn
     # Needs the parent's engine change (a countdown card's on_turn_start still fires on the turn its
     # count reaches 0, as Salem confirmed for Slaus); fails on an engine without it (1 Mischief).
     assert crest.fate == DESTROYED and count(p.field, forest.INQUIRING_MISCHIEF) == 2
+
+
+def test_untamed_testimony_evidence_is_selectable_by_its_owner_only():
+    state = fresh()
+    testimony = give(state, 0, forest.UNTAMED_TESTIMONY)
+    set_pp(state, 0, 2)
+    play(state, testimony)
+    evidence, = state.players[0].field
+    assert evidence.uid in selectable(state, 0, TargetSpec(Target.ALLIED_CARD))
+    assert evidence.uid not in selectable(state, 1, TargetSpec(Target.ENEMY_CARD))
+    assert evidence.uid not in selectable(state, 1, TargetSpec(Target.ANY_CARD))
+
+
+def test_testimony_last_tick_mouse_counts_expiring_world_before_it_draws():
+    state = fresh()
+    p = state.players[0]
+    put(state, 0, demo.FOOTMAN)
+    world = put(state, 0, WORLD_OF_GAMES)
+    world.countdown = 1
+    crest = E.add_to_leader_area(state, 0, forest.UNTAMED_TESTIMONY_CREST)
+    crest.countdown = 1
+    end_round(state)
+    mouse, = [f for f in p.followers if f.defn == forest.INQUIRING_MISCHIEF]
+    assert (mouse.atk, mouse.life) == (3, 2)
+    assert crest.fate == world.fate == DESTROYED
+    assert len(p.hand) == 3  # World draws two, then the turn draw.
+
+
+def test_full_field_testimony_cannot_use_expiring_worlds_slot_on_the_same_turn():
+    state = fresh()
+    p = state.players[0]
+    world = put(state, 0, WORLD_OF_GAMES)
+    world.countdown = 1
+    for _ in range(FIELD_LIMIT - 1):
+        put(state, 0, demo.FOOTMAN)
+    crest = E.add_to_leader_area(state, 0, forest.UNTAMED_TESTIMONY_CREST)
+    end_round(state)
+    assert world.fate == DESTROYED and count(p.field, forest.INQUIRING_MISCHIEF) == 0
+    assert crest.countdown == 1
+    end_round(state)
+    assert crest.fate == DESTROYED and count(p.field, forest.INQUIRING_MISCHIEF) == 1
+
+
+def test_mouse_priority_does_not_draw_unrelated_last_words_before_invoke():
+    from svsim.cards.haven import SCRIPTURE_OF_SALVATION
+    from svsim.cards.neutral import SANDALPHON, SANDALPHON_CREST
+
+    state = fresh()
+    p = state.players[0]
+    put(state, 0, SCRIPTURE_OF_SALVATION).countdown = 1
+    put(state, 0, WORLD_OF_GAMES).countdown = 1
+    E.add_to_leader_area(state, 0, forest.UNTAMED_TESTIMONY_CREST)
+    p.evolutions = 6
+    p.deck.append(state.new_instance(SANDALPHON, 0))
+    end_round(state)
+    # If Scripture's Last Words were drained along with the mouse trigger,
+    # they would draw the top card and Sandalphon could never be invoked.
+    assert E.leader_area_card(state, 0, SANDALPHON_CREST)
+    assert p.hand[4].defn == SANDALPHON and len(p.hand) == 6
 
 
 def test_natural_reincarnation_summons_and_evolves_fairies():

@@ -630,6 +630,7 @@ class WorldOfGames(CardScript):
     Last Words: draw 2 cards."""
 
     queue_checks = ("on_play",)
+    before_countdown = ((11012312, "on_turn_start"), (11012110, "on_enter"))  # Testimony, then its mouse
 
     def queue_condition(self, hook, ctx):
         # Checked as the card is played, before its own effect (official Q&A: a Divine

@@ -304,6 +304,19 @@ def test_bluerust_underling_needs_no_duplicates():
     assert giant.fate == DESTROYED
 
 
+def test_highlander_checks_the_current_deck_by_name_across_printings():
+    from svsim.cards.rune import STORMY_BLAST, STORMY_BLAST_REPRINT
+
+    state = start()
+    giant = put(state, 1, demo.GIANT)
+    underling, = hand_only(state, 0, P.BLUERUST_UNDERLING)
+    set_pp(state, 0, 1)
+    deck_of(state, 0, [STORMY_BLAST, STORMY_BLAST_REPRINT])
+    assert plays(state, underling.uid) == [PlayCard(underling.uid)]
+    E.draw(state, 0)
+    assert PlayCard(underling.uid, (giant.uid,)) in plays(state, underling.uid)
+
+
 def test_twindrone_engineer_fanfare_and_evolve():
     state = start()
     p = state.players[0]
