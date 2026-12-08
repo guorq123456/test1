@@ -148,8 +148,9 @@ workers at below-normal priority, one thing at a time, after the host's follow-u
 `pilot_league_after.py DECK ARM W --check` for the four (the control's files must be there before five hours are
 spent: `runs/pilot-DECK-bot-g1/logs/unseen-g5-nN.jsonl` is written by the PC's own after-scripts of EGG2.md, not by
 a driver of this repository, so its name is checked on the PC and not assumed), then the four chains in the order
-glory/FOREST-1 league, decks only, egg/RUNE-1 league, decks only (g4 then g5 each), then the four after-runs;
-about 5.5 hours. In an after-run the default pilot's games must be the control's game for game, or it stops. The
+glory/FOREST-1 league, decks only, egg/RUNE-1 league, decks only (g4 then g5 each); then the four after-runs,
+started apart from the training (the clone is pulled for them once the training has ended) and each only if the
+one before ended with exit code 0; about 5.5 hours in all. In an after-run the default pilot's games must be the control's game for game, or it stops. The
 second after-run of a list prints league − decks only on the three measures (W3 reads it).
 
 **Models trained on other rules, now as training opponents.** In the league arm egg/SWORD-1 and egg/DRAGON-1 are
@@ -165,16 +166,34 @@ The pool decides, by Welch 95% intervals on the repeats, value net only, **each 
 registration: the nets are the same size, and the 24-pair E-core time match put two nets of one size at 48 and at
 55 (EGG2.md), a difference the pool reads as about 0.07 of CPU. No E-core time match is run for the arms.
 
-**Equal CPU in the pool** is asked of every difference the rule below reads: league against decks only, and each
-of the two against the control. Two arms are at equal CPU when their pool CPU ratios (each against its list's
-default arm) are within 0.05 of each other. The window is relative to the other arm, not EGG2.md's absolute 1.03
-to 1.13 for the follow-up arms, which asked whether an arm was near the default pilot's cost: glory/FOREST-1's
-control stands at 1.09, so an arm at 1.14 is inside here and would be outside there; each rule answers its own
-question and neither is changed. A pair outside 0.05: the arm with the higher ratio is played once more (new
-repeats, on seeds the host registers) at an N lowered by round(excess / 0.010) simulations, the excess being its
-ratio minus the other's and 0.010 the value net's cost a simulation (EGG2.md), and that difference is judged from
-the new run. Still outside: the difference is reported as not at equal CPU and counts as not passing; repeats are
-not added for it, since repeats do not mend a CPU gap.
+**Equal CPU in the pool** is asked of the two differences the four outcomes below read, for each list: league
+minus decks only, and decks only minus the control. (League minus the control is read by W5 alone: its two ratios
+are reported, and if they are more than 0.05 apart it is reported as not at equal CPU; nothing is replayed for it.)
+Two arms are at equal CPU when their pool CPU ratios, each against its list's default arm, differ by 0.05 or
+less: the host computes it from result.json at full precision (summary.md's two decimals are not used), and
+exactly 0.05 is inside. EGG2.md's 1.03 to 1.13 for the follow-up arms is the same question with the other arm
+already played and fixed (the value-net arms' 1.08 to 1.09: EGG2.md, LD-129); here the window moves with the other
+arm, so with glory/FOREST-1's control at 1.09 an arm at 1.14 is inside here and outside there. Neither rule is
+changed.
+
+When a difference is outside, for a list, in this order and on CPU ratios alone:
+1. league against decks only is checked; if outside, the one with the higher ratio is played once more (new
+   repeats, on seeds the host registers) at an N lowered by round(excess / 0.010) simulations, the excess being
+   its ratio minus the other's and 0.010 the value net's cost a simulation (EGG2.md);
+2. decks only against the control is checked, with decks only's new run if step 1 made one; if outside, the one
+   with the higher ratio is played once more in the same way, unless it is decks only and was already replayed;
+3. both differences are checked again. An arm is replayed at most once, and its new run takes the place of its
+   first in every difference it enters, so an arm never has two runs in use. A difference still outside is **not at
+   equal CPU** for that list.
+
+A difference not at equal CPU is undecided for its list and counts as no gain: that list cannot be the one that
+passes a bar; it does not stand against the other list (it is read as "not wholly below 0"); in "neither" it is
+read as under +25; and it never by itself calls for five more repeats, since repeats do not mend a CPU gap. Five
+more repeats, when the rules call for them, are played by each arm at the N of its run in use, fixed here before
+any CR is seen. W4's "first judging" is the judging after these replays and before any five more repeats; a list
+that ends not at equal CPU falls in whichever outcome the readings above give.
+
+The four outcomes:
 
 - **trained opponents add**: the league arm minus the decks-only arm is at least +25 CR with the interval's lower
   end above 0, for at least one of the two lists and the other's interval not wholly below 0. Then the next lists
@@ -244,3 +263,15 @@ takes away the cheapest reason to expect a gain.
   first text asked it only of each arm against its control, which left the two arms the rule reads up to 0.10
   apart, and said nothing of a failure.
 - The run order starts with the four `--check`; the stale opponents' use in training is written out (above).
+
+## Amendments before the after-runs and the pool run (the host's fourth review, 2026-12-08 20:00Z)
+
+- `pilot_league_after.py`: league − decks only is printed only after the other arm's files pass the checks a run
+  makes on its own (its .meta.json, all pairs shared, the default pilot's games the same game for game); before, a
+  file with all its lines was enough, and a run that had failed its baseline check left such a file. The
+  .meta.json holds the sha256 of every model named. The four after-runs are started so that a failure stops the
+  rest (exit code 1), and apart from the training: they are pulled and started after it.
+- Equal CPU in the pool is asked of the two differences the outcomes read, not of league against the control
+  (W5 reports it only); the order of checks and replays, what a difference not at equal CPU means in each outcome,
+  the N of five more repeats, where W4's first judging falls, the precision and who computes it, are written
+  (above). The description of EGG2.md's 1.03 to 1.13 is corrected: it is an equal-CPU window too.

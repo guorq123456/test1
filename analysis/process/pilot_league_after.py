@@ -14,9 +14,13 @@ same size), the deals the control's g5 already played, and each file is paired w
 No rerun: the CPU ratio of each gate is reported beside its number. The default pilot's games are the control's
 games again (same deals, same agent): if they differ on any deal the conditions changed and the run stops, the
 paired difference not being one. Once both arms of a deck are done, the second run also prints league minus decks
-only on the three measures. Files: runs/pilot-DECK-bot-g1/logs/unseen-ARM-g5-nN.* and
-runs/league/step1/{A,B}-DECK-ARM-nN.*, each with a .meta.json of what it was played with (a file found with other
-settings, or with none, stops the run: the gates resume by pair number alone); the lines of the result go to
+only on the three measures, after the same checks on the other arm's files (its .meta.json is what its own run
+would write, all the pairs are shared, the default pilot's games are the same game for game): a file with all its
+lines is not proof its run ended well, and any of these failing stops this run with no line printed. Files:
+runs/pilot-DECK-bot-g1/logs/unseen-ARM-g5-nN.* and runs/league/step1/{A,B}-DECK-ARM-nN.*, each with a .meta.json
+of what it was played with: the specs, the seed, the pairs, the opponents' file, and the sha256 of every model
+named (a file found with other settings, or with none, stops the run: the gates resume by pair number alone).
+Every failure ends with exit code 1: a batch that runs the four must stop on it. The lines of the result go to
 runs/pilot-DECK-bot-g1/logs/after-pilot-DECK-bot-ARM-g5.log and to stdout. --check only looks for what the run needs
 that already exists (the control's three files, the specs, the fields) and stops there: run it before the long
 training. Run from the repo root with PYTHONPATH set to it; resumable (a finished gate is not played again). The
@@ -26,6 +30,7 @@ runs/after-test/ instead, never beside the real files.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -33,6 +38,10 @@ import re
 import subprocess
 import sys
 import time
+
+from pilot_field_gate import read_specs                      # beside this file
+
+from svsim.learn.provenance import models_in_spec
 
 # key: hero, seed bank, unseen-twelve field, league field, step 0's seed, the control's N
 HEROES = {"gloryforest": ("glory/FOREST-1", 97520000, "analysis/pilot/fields/unseen/glory-FOREST-1.txt",
@@ -126,11 +135,27 @@ else:
     say("priority: not Windows, left as it is")
 
 
+def sha256(path):
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except FileNotFoundError:
+        return None
+
+
+def meta_of(x, seed, specs=None):
+    """What a gate file is played with: the agents, the deals, the opponents' file and every model's sha256."""
+    named = [x, BASE, *(read_specs(specs).values() if specs else [])]
+    models = {m: sha256(m) for spec in named for m in models_in_spec(spec)}
+    return {"x": x, "base": BASE, "seed": seed, "pairs": PAIRS, "specs": text(specs) if specs else None,
+            "models": models}
+
+
 def gate(cmd, stem, last_line, seed, specs=None):
     """One gate into stem.jsonl / stem.log; skipped when the file holds all its pairs and the log its last line.
     The gates resume by pair number alone, so stem.meta.json keeps what the file was played with: a file found with
     other settings, or with none, stops the run."""
-    want = {"x": X, "base": BASE, "seed": seed, "pairs": PAIRS, "specs": text(specs) if specs else None}
+    want = meta_of(X, seed, specs)
     if count(stem + ".jsonl") >= 0:
         was = json.loads(text(stem + ".meta.json") or "null")
         if was != want:
@@ -205,14 +230,35 @@ report("pilot field, opponents mcts:100+plan", MINE["A"], CONTROL["A"])
 # the opponents' pilots of egg/SWORD-1 and egg/DRAGON-1 were trained on rules before S48 (EGG3.md): pass B alone
 gate(field + ["--specs", SPECS, "--allow-stale"], MINE["B"], "对手每步", FIELD_SEED, SPECS)
 report("pilot field, opponents' own pilots", MINE["B"], CONTROL["B"])
-OTHER = stems("decks" if ARM == "league" else "league")
+OTHER_ARM = "decks" if ARM == "league" else "league"
+OTHER = stems(OTHER_ARM)
+MEASURES = (("unseen", "unseen 12", UNSEEN_SEED, None), ("A", "pilot field, opponents mcts:100+plan", FIELD_SEED, None),
+            ("B", "pilot field, opponents' own pilots", FIELD_SEED, SPECS))
 if all(count(OTHER[m] + ".jsonl") >= PAIRS for m in OTHER):
-    league, decks = (MINE, OTHER) if ARM == "league" else (OTHER, MINE)
-    for m, tag in (("unseen", "unseen 12"), ("A", "pilot field, opponents mcts:100+plan"),
-                   ("B", "pilot field, opponents' own pilots")):
-        a, d = load(league[m] + ".jsonl"), load(decks[m] + ".jsonl")
+    # the other arm's files have all their lines, which a run that failed its checks leaves too: check them here
+    other_x = f"mcts:{N}+plan+setnet=analysis/scaling/models/net-pilot-{DECK}-bot-{OTHER_ARM}-g5.npz+netmid+netany"
+    lines_out = []
+    for m, tag, seed, specs in MEASURES:
+        was = json.loads(text(OTHER[m] + ".meta.json") or "null")
+        want = meta_of(other_x, seed, specs)
+        if TEST and was:                         # a stand-in's spec is not known here: the deals and opponents are
+            was, want = ({k: v for k, v in d.items() if k not in ("x", "models")} for d in (was, want))
+        if was != want:
+            say(f"FAILED league - decks only, {tag}: {OTHER[m]}.jsonl was played with {was}, its own run would "
+                f"write {want}")
+            sys.exit(1)
+        a, d = load(MINE[m] + ".jsonl"), load(OTHER[m] + ".jsonl")
         keys = sorted(set(a) & set(d))
-        say(f"{tag}: league - decks only on {len(keys)} deals: {pm([a[k][0] - d[k][0] for k in keys])}")
+        differ = sum(1 for k in keys if a[k][2] != d[k][2])
+        if len(keys) < PAIRS or differ:
+            say(f"FAILED league - decks only, {tag}: {len(keys)} deals shared ({PAIRS} wanted), the default pilot's "
+                f"games differ on {differ} ({MINE[m]}.jsonl, {OTHER[m]}.jsonl)")
+            sys.exit(1)
+        sign = 1 if ARM == "league" else -1
+        lines_out.append(f"{tag}: league - decks only on {len(keys)} deals: "
+                         f"{pm([sign * (a[k][0] - d[k][0]) for k in keys])}")
+    for line in lines_out:                       # only once every measure passed its checks
+        say(line)
 else:
     say("league - decks only: the other arm's three files are not all here yet; its run prints the lines")
 say("done")
