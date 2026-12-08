@@ -16,7 +16,9 @@ answered; steps 0 and 1 run under the standing approval and stop on his word. No
 rules, the search, the value net's inputs, the ladder directory or the pool; no net is installed anywhere (A12);
 players' strategies and pool games stay out of training. The pool run that judges step 1 is the host's step and is
 not under the standing approval (S49): it needs Salem's own word before it starts; without it, step 1 is reported
-on the other three measures and left undecided.
+on the other three measures and left undecided. His word is asked once for the whole of it (the first judging,
+the replays that equal CPU may call for, the five more repeats the rules may call for) with the longest it can
+take; a part he has not said yes to is not played and is read as written under "Every pool run" below.
 
 **glory/FOREST-1 is a hero only.** S49 lets this tournament list into training because Salem named it to train its
 own reference pilot. What the rule keeps out is its games in another pilot's training set: in step 1 an opponent's
@@ -182,14 +184,29 @@ When a difference is outside, for a list, in this order and on CPU ratios alone:
    its ratio minus the other's and 0.010 the value net's cost a simulation (EGG2.md);
 2. league against decks only is checked, with decks only's run in use (its new one if step 1 made one); if
    outside, the one with the higher ratio is played once more in the same way, unless it was already replayed;
-3. both differences are checked once more. An arm is replayed at most once, and its new run takes the place of its
-   first in every difference it enters, so an arm never has two runs in use. A difference outside after step 3 is
-   **not at equal CPU** for that list.
+3. both differences are checked once more; one still outside whose higher arm has not been replayed has that arm
+   played once more in the same way, and is checked a last time. An arm is replayed at most once, and its new run
+   takes the place of its first in every difference it enters, so an arm never has two runs in use. A difference
+   outside after step 3 is **not at equal CPU** for that list.
 
 The control comes first because the two new arms are one run at one N with nets of one size and will most likely
-stand together, both off the control (a run of another day) if off at all: then step 1 brings decks only down to
-the control and step 2 brings the league arm down to decks only. With league checked first, as the text before
-this amendment had it, that case left league against decks only outside with the league arm never replayed.
+stand together; if they stand above the control (a run of another day), step 1 brings decks only down to the
+control and step 2 brings the league arm down to decks only, where league checked first (the text of the third
+review) left league against decks only outside with the league arm never replayed. If they stand below the
+control, either order replays the control and mends it. Step 3's replay is for the league arm alone standing low
+(the control 1.09, decks only 1.09, league 1.03): step 2 brings decks only down to it, which puts decks only off
+the control, and the control has not been replayed.
+
+**Every pool run** of step 1 (the first judging, a replay of steps 1 to 3, the five more repeats) carries the
+default arm (mcts:100+plan) of each list it has an arm of, played anew in that run, and each arm's CPU ratio is
+against the default arm of its own run: the tool computes a ratio inside one run only. So the first judging is six
+arms (the four new arms and the two default arms), and so is the run of five more repeats; at LD-129's speed
+(about 323 games a minute, 6000 games an arm) each is about 1 hour 50 minutes, and a replay is its arm and its
+list's default arm, about 40 minutes for one list. Every run is on LD-126's frozen pool (`--expect-hash
+9644be4fdc624621`, the frozen file copied into the new directory where needed) under the same conditions (mask
+0x3FC3FC, 15 processes): once period 5 opens a new directory would freeze another pool, with another mean, and a
+run on another pool does not count. A part Salem has not said yes to is not played: a replay not played leaves its
+difference not at equal CPU; five more repeats not played count as no gain.
 
 A difference not at equal CPU is undecided and counts as no gain, **that difference alone, not its list**: in the
 outcome that reads it, its list cannot be the one that passes the bar and does not stand against the other list
@@ -236,8 +253,8 @@ takes away the cheapest reason to expect a gain.
   for both: 0.4.
 - (W4) Pool, at the first judging: "trained opponents add" 0.2; "only the lists add" 0.1; "neither" 0.3; five more
   repeats 0.4.
-- (W5) Pool: the league arm is under its control by 25 CR or more with the interval's upper end under 0, for at
-  least one list (two or three opponents taught something narrower): 0.15.
+- (W5) Pool, at the first judging: the league arm is under its control by 25 CR or more with the interval's upper
+  end under 0, for at least one list (two or three opponents taught something narrower): 0.15.
 
 ## Amendments to the first registration (the host's review of 2026-12-08 16:20Z, written 16:35Z; no pilot had played)
 
@@ -300,3 +317,13 @@ takes away the cheapest reason to expect a gain.
 - Five more repeats are another pool run of the four new arms: equal CPU is not judged again, its ratios are
   reported, its CR is put together with the run in use.
 - LD-129's range for the value-net arms is 1.07 to 1.09.
+
+## Amendments before the pool run (the host's sixth review, 2026-12-08 20:28Z; text only)
+
+- Step 3 may replay an arm not yet replayed (the league arm alone standing low was left unmended); the reason for
+  the order is stated for the case it holds in, the two new arms both above the control.
+- Every pool run carries its lists' default arms, on LD-126's frozen pool under the same conditions; the first
+  judging and the five more repeats are six arms each, about 1 hour 50 minutes, not the 70 minutes for four arms
+  of the plan Salem was sent (he is told).
+- Salem's word is asked for the whole pool part at once, and what a part not played means is written.
+- W5 is at the first judging, as W4.
