@@ -172,26 +172,40 @@ are reported, and if they are more than 0.05 apart it is reported as not at equa
 Two arms are at equal CPU when their pool CPU ratios, each against its list's default arm, differ by 0.05 or
 less: the host computes it from result.json at full precision (summary.md's two decimals are not used), and
 exactly 0.05 is inside. EGG2.md's 1.03 to 1.13 for the follow-up arms is the same question with the other arm
-already played and fixed (the value-net arms' 1.08 to 1.09: EGG2.md, LD-129); here the window moves with the other
-arm, so with glory/FOREST-1's control at 1.09 an arm at 1.14 is inside here and outside there. Neither rule is
-changed.
+already played and fixed (the value-net arms stood at 1.07 to 1.09: LD-129; EGG2.md's recommendation names 1.08 to
+1.09); here the window moves with the other arm, so with glory/FOREST-1's control at 1.09 an arm at 1.14 is inside
+here and outside there. Neither rule is changed.
 
 When a difference is outside, for a list, in this order and on CPU ratios alone:
-1. league against decks only is checked; if outside, the one with the higher ratio is played once more (new
+1. decks only against the control is checked; if outside, the one with the higher ratio is played once more (new
    repeats, on seeds the host registers) at an N lowered by round(excess / 0.010) simulations, the excess being
    its ratio minus the other's and 0.010 the value net's cost a simulation (EGG2.md);
-2. decks only against the control is checked, with decks only's new run if step 1 made one; if outside, the one
-   with the higher ratio is played once more in the same way, unless it is decks only and was already replayed;
-3. both differences are checked again. An arm is replayed at most once, and its new run takes the place of its
-   first in every difference it enters, so an arm never has two runs in use. A difference still outside is **not at
-   equal CPU** for that list.
+2. league against decks only is checked, with decks only's run in use (its new one if step 1 made one); if
+   outside, the one with the higher ratio is played once more in the same way, unless it was already replayed;
+3. both differences are checked once more. An arm is replayed at most once, and its new run takes the place of its
+   first in every difference it enters, so an arm never has two runs in use. A difference outside after step 3 is
+   **not at equal CPU** for that list.
 
-A difference not at equal CPU is undecided for its list and counts as no gain: that list cannot be the one that
-passes a bar; it does not stand against the other list (it is read as "not wholly below 0"); in "neither" it is
-read as under +25; and it never by itself calls for five more repeats, since repeats do not mend a CPU gap. Five
-more repeats, when the rules call for them, are played by each arm at the N of its run in use, fixed here before
-any CR is seen. W4's "first judging" is the judging after these replays and before any five more repeats; a list
-that ends not at equal CPU falls in whichever outcome the readings above give.
+The control comes first because the two new arms are one run at one N with nets of one size and will most likely
+stand together, both off the control (a run of another day) if off at all: then step 1 brings decks only down to
+the control and step 2 brings the league arm down to decks only. With league checked first, as the text before
+this amendment had it, that case left league against decks only outside with the league arm never replayed.
+
+A difference not at equal CPU is undecided and counts as no gain, **that difference alone, not its list**: in the
+outcome that reads it, its list cannot be the one that passes the bar and does not stand against the other list
+(it is read as "not wholly below 0"); in "neither" it is read as under +25; it never by itself calls for five more
+repeats, since repeats do not mend a CPU gap. The same list's other difference, if at equal CPU, is read as any
+other. (So glory/FOREST-1 with league minus decks only not at equal CPU, and decks only minus the control at equal
+CPU and +40 (+10 to +70), is a list that passes the bar of "only the lists add", egg/RUNE-1's interval for that
+difference permitting.)
+
+Five more repeats, when the rules call for them, are another pool run (an evaluation directory is not appended
+to): the four new arms, each at the N of its run in use, fixed here before any CR is seen; the controls keep the
+repeats they have. Equal CPU is settled at the first judging and is not judged again: the new run's ratios are
+reported beside it. Its CR is put together with the run in use, Welch on ten repeats for a new arm against the
+control's five (or ten against ten between the two new arms). W4's "first judging" is the judging after the
+replays of steps 1 to 3 and before any five more repeats; a difference that ends not at equal CPU falls in
+whichever outcome these readings give.
 
 The four outcomes:
 
@@ -201,7 +215,8 @@ The four outcomes:
 - **only the lists add**: not the above, but the decks-only arm minus the control passes that same bar. Then the
   next lists get real lists piloted by mcts:100+plan in their training field, and there is no step 2;
 - **neither**, with both differences' upper ends under +25 for both lists: the direction is dropped;
-- anything else: five more repeats an arm, judged once more by the same rules; still undecided counts as no gain.
+- anything else: five more repeats for each new arm (above), judged once more by the same rules; still undecided
+  counts as no gain.
 
 My probability that "trained opponents add" passes was 0.25 before step 0 (0.35 was for the league arm against the
 control, the looser rule of the first registration). After step 0 it is **0.2**: the opponents are much harder
@@ -275,3 +290,13 @@ takes away the cheapest reason to expect a gain.
   (W5 reports it only); the order of checks and replays, what a difference not at equal CPU means in each outcome,
   the N of five more repeats, where W4's first judging falls, the precision and who computes it, are written
   (above). The description of EGG2.md's 1.03 to 1.13 is corrected: it is an equal-CPU window too.
+
+## Amendments before the pool run (the host's fifth review, 2026-12-08 20:14Z; text only)
+
+- The order of the equal-CPU checks: decks only against the control first, then league against decks only. The
+  order of the amendment before left the likeliest case (the two new arms together, both off the control) with
+  league against decks only outside and no replay left for the league arm.
+- "Not at equal CPU" is read for that difference alone, not for its list, with an example.
+- Five more repeats are another pool run of the four new arms: equal CPU is not judged again, its ratios are
+  reported, its CR is put together with the run in use.
+- LD-129's range for the value-net arms is 1.07 to 1.09.
