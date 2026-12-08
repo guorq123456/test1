@@ -260,3 +260,50 @@ E-core time match's 1.027 at N 55 is 24 pairs, and the same match gave g3 1.199 
 N 20** (巫师 g5 + prior (4,5), 巫师 g3 + prior (2,3), 精灵 g4 + prior (4,5)). N 26 and N 24, one more division by the
 pool's ratio, would by this leave them near 1.13 to 1.20. The pool's measured ratio is reported with each arm
 whatever N is used, and an arm outside 1.03 to 1.13 is read as not at equal CPU.
+
+**The follow-up pool arms: result** (the host's run on Salem's PC, 2026-12-08 19:08Z to 20:51Z, the efficiency cores,
+15 processes, LD-126's frozen pool of 78; six arms of 5 repeats × 1200 games, the last 600 read; no game void, drawn or
+lost by an error; the host's summary is `pilot-pool/egg2b-2026-12-08/summary.md` under the ladder's results, its
+ledger lines LD-130 and LD-131. Welch 95% throughout, by the host's tool; I was given the aggregates only).
+
+| arm | N | relative CR (95%) | over its default (95%) | CPU ratio |
+|---|---|---|---|---|
+| 巫师 default | 100 | −162 (−177 to −148) | | |
+| 巫师 g5 alone | 48 | −51 (−73 to −28) | +112 (+89 to +135) | 1.117 |
+| 巫师 g5 + prior (4,5) | 20 | +23 (−6 to +52) | +185 (+156 to +214) | 1.150 |
+| 巫师 g3 + prior (2,3) | 20 | −6 (−42 to +30) | +157 (+121 to +192) | 1.130 |
+| 精灵 default | 100 | −213 (−229 to −198) | | |
+| 精灵 g4 + prior (4,5) | 20 | −60 (−81 to −40) | +153 (+131 to +175) | 1.075 |
+
+- The two runs repeat: this run's default arm minus the morning's (LD-127) is +6.4 (−22 to +35) for 巫师 and +4.5
+  (−11 to +20) for 精灵.
+- **Y4: yes, at the line** (0.5 given). g5 alone (this run, 1.117) minus g3 alone (the morning's run, N 48, 1.075) is
+  **+26.8 (+2.5 to +51.1)**. What that pass is worth: it clears +25 by 1.8 CR; the two arms come from two runs, and
+  read against each run's own default arm instead ((g5 − its default) − (g3 − its default), Welch on the four arms,
+  computed by the host) it is +20.4 (−13.3 to +54.2), under the line and wider, the two default arms differing by
+  +6.4 (−22 to +35), within their noise; g5's arm had 0.04 more CPU.
+  The rule was written on the difference itself, before the run, and is applied as written.
+- **What it decides.** g5 is not worse than g3 on the unseen deals (+0.0 ± 4.6) and is at least +25 CR over it in the
+  pool: **the next lists are trained for five generations.** This is the rule's outcome and not a measured gain of
+  25 CR: for 巫师 the two more generations show nothing on the training field or on the unseen 12, and in the pool
+  an interval that starts at +2.5. Two more generations cost about 1.5 to 2 hours of the PC a list.
+- **The prior at about equal CPU.** By the line written before the run (an arm outside 1.03 to 1.13 is not at equal
+  CPU): 巫师 g3 + prior at 1.130 is inside, at its edge; 精灵 g4 + prior at 1.075 is inside; 巫师 g5 + prior at 1.150
+  is outside.
+  - 巫师 g3 + prior (N 20) minus g3 alone (the morning's run, 1.075): **+71.7 (+35.9 to +107.5)**, across the two runs.
+  - 精灵 g4 + prior (N 20) minus g5 alone (the morning's run, 1.09): **+41.7 (+16.3 to +67.1)**, across the two runs,
+    and against a value net a generation newer than the prior arm's own.
+  - 巫师 g5 + prior (N 20) minus g5 alone, both of this run: +73.6 (+42.5 to +104.6), at 1.150 against 1.117: not at
+    equal CPU by the line above, reported and not read as the equal-CPU value.
+  So with the search cut to N 20 the prior still adds about 40 to 70 CR over the value net alone; at N 31 and 34,
+  with 1.28 and 1.33 of the CPU, it had shown +67 and +108. The morning's question (is the prior's gain in the pool
+  bought with CPU) is answered: most of it is not.
+- **The prior's cost in the pool.** At N 20 the three prior arms came in at 1.075, 1.130 and 1.150, where the scaling
+  above gave 1.04 to 1.10 and the host's fit 1.01 to 1.13: near the top of what was expected or a little over, and
+  nothing like the 1.28 to 1.33 of N 31 and 34. Why the prior costs more in the pool than in a gate at the same N is
+  still not shown.
+- By opponent (not fixed opponents: an arm meets whoever is near its CR): against the pool's player members
+  巫师 default 37.6%, g5 alone 43.5%, g3 + prior 48.5%, g5 + prior 49.6%; 精灵 default 36.2%, g4 + prior 43.4%. Games
+  against the five baseline members are 4% to 7% of each arm's.
+- Not done: the prior on 精灵's g5 net in the pool; g4 alone for 精灵 in the pool (the prior arm's own value net);
+  any arm repeated with another training seed.
