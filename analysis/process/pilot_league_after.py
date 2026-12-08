@@ -11,12 +11,17 @@ same size), the deals the control's g5 already played, and each file is paired w
            against runs/league/step0/A-DECK-nN.jsonl;
   field B  the same pairs, the opponents piloted by step 0's pilots (runs/league/step0/specs-DECK.txt, the file the
            control's pass B read), against runs/league/step0/B-DECK-nN.jsonl.
-No rerun: the CPU ratio of each gate is reported beside its number. Files: runs/pilot-DECK-bot-g1/logs/
-unseen-ARM-g5-nN.* and runs/league/step1/{A,B}-DECK-ARM-nN.*; the lines of the result go to
+No rerun: the CPU ratio of each gate is reported beside its number. The default pilot's games are the control's
+games again (same deals, same agent): if they differ on any deal the conditions changed and the run stops, the
+paired difference not being one. Once both arms of a deck are done, the second run also prints league minus decks
+only on the three measures. Files: runs/pilot-DECK-bot-g1/logs/unseen-ARM-g5-nN.* and
+runs/league/step1/{A,B}-DECK-ARM-nN.*, each with a .meta.json of what it was played with (a file found with other
+settings, or with none, stops the run: the gates resume by pair number alone); the lines of the result go to
 runs/pilot-DECK-bot-g1/logs/after-pilot-DECK-bot-ARM-g5.log and to stdout. --check only looks for what the run needs
 that already exists (the control's three files, the specs, the fields) and stops there: run it before the long
 training. Run from the repo root with PYTHONPATH set to it; resumable (a finished gate is not played again). The
-options after --check are for plumbing tests with stand-in agents only.
+options after --check are for plumbing tests with stand-in agents only: with any of them every output goes under
+runs/after-test/ instead, never beside the real files.
 """
 from __future__ import annotations
 
@@ -53,6 +58,17 @@ RUN, STEP0, STEP1 = f"runs/pilot-{DECK}-bot-g1", "runs/league/step0", "runs/leag
 NAME = f"pilot-{DECK}-bot-{ARM}-g5"
 NET = f"analysis/scaling/models/net-{NAME}.npz"
 X = args.x or f"mcts:{N}+plan+setnet={NET}+netmid+netany"
+TEST = (args.x is not None or PAIRS != 300 or BASE != "mcts:100+plan" or args.unseen_seed is not None
+        or args.field_seed is not None)
+OUT_LOGS, OUT_FIELD = (f"{RUN}/logs", STEP1) if not TEST else ("runs/after-test", "runs/after-test")
+
+
+def stems(arm):
+    """The three gates' file stems of an arm: unseen, field A, field B."""
+    return {"unseen": f"{OUT_LOGS}/unseen-{'' if not TEST else DECK + '-'}{arm}-g5-n{N}",
+            "A": f"{OUT_FIELD}/A-{DECK}-{arm}-n{N}", "B": f"{OUT_FIELD}/B-{DECK}-{arm}-n{N}"}
+
+
 CONTROL = {"unseen": f"{RUN}/logs/unseen-g5-n{N}.jsonl", "A": f"{STEP0}/A-{DECK}-n{N}.jsonl",
            "B": f"{STEP0}/B-{DECK}-n{N}.jsonl"}
 SPECS = f"{STEP0}/specs-{DECK}.txt"
@@ -76,15 +92,9 @@ if problems:
 if args.check:
     print(f"pilot_league_after {DECK} {ARM}: the control's files, the specs and the fields are here")
     sys.exit(0)
-if os.name == "nt":
-    import ctypes
-    k32 = ctypes.windll.kernel32
-    k32.GetCurrentProcess.restype = ctypes.c_void_p
-    k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
-    k32.SetPriorityClass(k32.GetCurrentProcess(), 0x4000)   # below normal; children inherit
-os.makedirs(f"{RUN}/logs", exist_ok=True)
-os.makedirs(STEP1, exist_ok=True)
-LOG = open(f"{RUN}/logs/after-{NAME}.log", "a", encoding="utf-8")  # noqa: SIM115
+os.makedirs(OUT_LOGS, exist_ok=True)
+os.makedirs(OUT_FIELD, exist_ok=True)
+LOG = open(f"{OUT_LOGS}/after-{NAME}.log", "a", encoding="utf-8")  # noqa: SIM115
 
 
 def say(s):
@@ -102,8 +112,32 @@ def text(path):
         return ""
 
 
-def gate(cmd, stem, last_line):
-    """One gate into stem.jsonl / stem.log; skipped when the file holds all its pairs and the log its last line."""
+if os.name == "nt":
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    k32.GetCurrentProcess.restype = ctypes.c_void_p
+    k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    k32.GetPriorityClass.argtypes = [ctypes.c_void_p]
+    k32.GetPriorityClass.restype = ctypes.c_uint32
+    ok = k32.SetPriorityClass(k32.GetCurrentProcess(), 0x4000)   # below normal; children inherit
+    say(f"priority: SetPriorityClass returned {ok}, GetPriorityClass {k32.GetPriorityClass(k32.GetCurrentProcess()):#x}"
+        " (0x4000 is below normal)")
+else:
+    say("priority: not Windows, left as it is")
+
+
+def gate(cmd, stem, last_line, seed, specs=None):
+    """One gate into stem.jsonl / stem.log; skipped when the file holds all its pairs and the log its last line.
+    The gates resume by pair number alone, so stem.meta.json keeps what the file was played with: a file found with
+    other settings, or with none, stops the run."""
+    want = {"x": X, "base": BASE, "seed": seed, "pairs": PAIRS, "specs": text(specs) if specs else None}
+    if count(stem + ".jsonl") >= 0:
+        was = json.loads(text(stem + ".meta.json") or "null")
+        if was != want:
+            say(f"FAILED {stem}.jsonl was played with {was}, this run is {want}: remove it and its .log to play again")
+            sys.exit(1)
+    with open(stem + ".meta.json", "w", encoding="utf-8") as f:
+        json.dump(want, f, ensure_ascii=False)
     if count(stem + ".jsonl") >= PAIRS and last_line in text(stem + ".log"):
         return
     say(" ".join(cmd))
@@ -116,7 +150,8 @@ def gate(cmd, stem, last_line):
 
 
 def load(path):
-    """{(k, seed): (X's mean points, the baseline's mean points)} of a gate file."""
+    """{(k, seed): (X's mean points, the baseline's mean points, the baseline's points game by game)} of a gate
+    file."""
     out = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -125,7 +160,7 @@ def load(path):
             r = json.loads(line)
             xs = [g["points"] for g in r["games"] if g["arm"] == "x"]
             bs = [g["points"] for g in r["games"] if g["arm"] != "x"]
-            out[(r["k"], r["seed"])] = (sum(xs) / len(xs), sum(bs) / len(bs))
+            out[(r["k"], r["seed"])] = (sum(xs) / len(xs), sum(bs) / len(bs), tuple(bs))
     return out
 
 
@@ -143,26 +178,41 @@ def report(tag, mine, control_path):
     if len(keys) < PAIRS:
         say(f"FAILED {tag}: {len(keys)} deals shared with {control_path}, {PAIRS} wanted")
         sys.exit(1)
+    differ = sum(1 for k in keys if a[k][2] != c[k][2])
+    if differ:
+        say(f"FAILED {tag}: the default pilot's games differ from the control's on {differ} of {len(keys)} deals "
+            f"({mine}.jsonl, {control_path}): not the same conditions, no paired difference")
+        sys.exit(1)
     ratio = re.findall(r"英雄每步[^\n]*比 ([0-9.]+)", text(mine + ".log"))
     say(f"{tag}: {ARM} g5 at N {N} on {len(keys)} deals: {100 * sum(a[k][0] for k in keys) / len(keys):.1f}%, "
         f"baseline {100 * sum(a[k][1] for k in keys) / len(keys):.1f}%, over the baseline "
         f"{pm([a[k][0] - a[k][1] for k in keys])}, CPU ratio {ratio[-1] if ratio else 'not found'}; "
         f"control g5 {100 * sum(c[k][0] for k in keys) / len(keys):.1f}%, {ARM} - control "
-        f"{pm([a[k][0] - c[k][0] for k in keys])}; baselines differ on "
-        f"{sum(1 for k in keys if abs(a[k][1] - c[k][1]) > 1e-9)} deals")
+        f"{pm([a[k][0] - c[k][0] for k in keys])}; the default pilot's games are the control's on every deal")
 
 
-say(f"start after {NAME}: x {X} workers {W} pairs {PAIRS} unseen seed {UNSEEN_SEED} field seed {FIELD_SEED}")
-stem = f"{RUN}/logs/unseen-{ARM}-g5-n{N}"
+say(f"start after {NAME}: x {X} workers {W} pairs {PAIRS} unseen seed {UNSEEN_SEED} field seed {FIELD_SEED}"
+    + (" (a plumbing test: outputs under runs/after-test/)" if TEST else ""))
+MINE = stems(ARM)
 gate(["-m", "svsim.tools.herogate", "--hero", HERO, "--field", UNSEEN, "--base", BASE, "--opp", BASE,
-      "--workers", str(W), "--x", X, "--seed", str(UNSEEN_SEED), "--pairs", str(PAIRS)], stem, "英雄每步")
-report("unseen 12", stem, CONTROL["unseen"])
+      "--workers", str(W), "--x", X, "--seed", str(UNSEEN_SEED), "--pairs", str(PAIRS)], MINE["unseen"], "英雄每步",
+     UNSEEN_SEED)
+report("unseen 12", MINE["unseen"], CONTROL["unseen"])
 field = ["analysis/process/pilot_field_gate.py", "--hero", HERO, "--field", LEAGUE, "--x", X, "--base", BASE,
-         "--opp", BASE, "--seed", str(FIELD_SEED), "--pairs", str(PAIRS), "--workers", str(W), "--allow-stale"]
-stem = f"{STEP1}/A-{DECK}-{ARM}-n{N}"
-gate(field, stem, "对手每步")
-report("pilot field, opponents mcts:100+plan", stem, CONTROL["A"])
-stem = f"{STEP1}/B-{DECK}-{ARM}-n{N}"
-gate(field + ["--specs", SPECS], stem, "对手每步")
-report("pilot field, opponents' own pilots", stem, CONTROL["B"])
+         "--opp", BASE, "--seed", str(FIELD_SEED), "--pairs", str(PAIRS), "--workers", str(W)]
+gate(field, MINE["A"], "对手每步", FIELD_SEED)
+report("pilot field, opponents mcts:100+plan", MINE["A"], CONTROL["A"])
+# the opponents' pilots of egg/SWORD-1 and egg/DRAGON-1 were trained on rules before S48 (EGG3.md): pass B alone
+gate(field + ["--specs", SPECS, "--allow-stale"], MINE["B"], "对手每步", FIELD_SEED, SPECS)
+report("pilot field, opponents' own pilots", MINE["B"], CONTROL["B"])
+OTHER = stems("decks" if ARM == "league" else "league")
+if all(count(OTHER[m] + ".jsonl") >= PAIRS for m in OTHER):
+    league, decks = (MINE, OTHER) if ARM == "league" else (OTHER, MINE)
+    for m, tag in (("unseen", "unseen 12"), ("A", "pilot field, opponents mcts:100+plan"),
+                   ("B", "pilot field, opponents' own pilots")):
+        a, d = load(league[m] + ".jsonl"), load(decks[m] + ".jsonl")
+        keys = sorted(set(a) & set(d))
+        say(f"{tag}: league - decks only on {len(keys)} deals: {pm([a[k][0] - d[k][0] for k in keys])}")
+else:
+    say("league - decks only: the other arm's three files are not all here yet; its run prints the lines")
 say("done")

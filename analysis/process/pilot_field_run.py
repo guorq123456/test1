@@ -14,7 +14,7 @@ Then the summary (OUT/summary.md, also printed), over the pairs both passes hold
     trained opponents are); the change of the pilot's gain from A to B, and B's gain over A's;
   - once every hero has both passes: the same over all heroes' pairs together, and step 0's two readings (EGG3.md).
 A gate file is told by the hero's key and N alone, so the state keeps what each hero's pass A was played with (its
-spec, field, seed, pairs, baseline) and a resume under another config stops: change the config after a start only
+label, spec, field, seed, pairs, baseline) and a resume under another config stops: change the config after a start only
 with OUT removed. Run from the repo root with PYTHONPATH set to it; resumable (a finished gate is not played
 again). Nothing is trained and nothing in svsim/ changes.
 """
@@ -82,8 +82,8 @@ def spec(hero, n):
 
 def conf(hero):
     """What a hero's finished gates were played with; a resume under another config is refused."""
-    return {"spec": spec(hero, int(hero["n"])), "field": field_of(hero), "seed": int(hero["seed"]), "pairs": PAIRS,
-            "base": BASE}
+    return {"label": hero["label"], "spec": spec(hero, int(hero["n"])), "field": field_of(hero),
+            "seed": int(hero["seed"]), "pairs": PAIRS, "base": BASE}
 
 
 def lines(path):

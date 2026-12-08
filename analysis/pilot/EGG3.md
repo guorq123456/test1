@@ -108,8 +108,9 @@ g5 N 50, egg/RUNE-1 g5 N 55, egg/SWORD-1 g3 N 50, egg/DRAGON-1 g3 N 42. Points o
   once, with a lower prediction. The four differ (+3.3, +8.5, −6.7, −5.3); generations, rules version and deck are
   confounded across them and nothing is read from that. egg/RUNE-1's pass B is at 1.125, reported and not acted on.
 - Predictions: Z1 held (both), Z2 held (+13.4), Z3 fell in "0.9 or more" (0.45 given), Z4 held (four of four).
-- Files on the PC: `runs/league/step0/` (A-*, B-*, summary.md, state.json, specs.txt). The pilots as opponents are
-  committed as `analysis/pilot/fields/league-specs.txt`.
+- Files on the PC: `runs/league/step0/` (A-*, B-*, summary.md, state.json, specs.txt, and specs-<key>.txt, each
+  hero's opponents as its pass B read them). The pilots as opponents are committed as
+  `analysis/pilot/fields/league-specs.txt`.
 
 ## Step 1: two more generations for glory/FOREST-1 and egg/RUNE-1, only the opponents changed
 
@@ -143,15 +144,37 @@ control's place: the unseen twelve's deals (+20000 to +20299) and step 0's pairs
 for each arm's g5 on the unseen twelve and on the pilot field (pass A and pass B, the opponents' pilots being step
 0's file), each at the control's N there (glory/FOREST-1 50, egg/RUNE-1 55) with no rerun and paired with the
 control's file; and in the whole pool (the host's step, see the top). On Salem's PC, the learning clone, 22
-workers at below-normal priority, one thing at a time, after the host's follow-up pool run has ended: the four
-chains in the order glory/FOREST-1 league, decks only, egg/RUNE-1 league, decks only (g4 then g5 each), then the
-four after-runs; about 5.5 hours.
+workers at below-normal priority, one thing at a time, after the host's follow-up pool run has ended: first
+`pilot_league_after.py DECK ARM W --check` for the four (the control's files must be there before five hours are
+spent: `runs/pilot-DECK-bot-g1/logs/unseen-g5-nN.jsonl` is written by the PC's own after-scripts of EGG2.md, not by
+a driver of this repository, so its name is checked on the PC and not assumed), then the four chains in the order
+glory/FOREST-1 league, decks only, egg/RUNE-1 league, decks only (g4 then g5 each), then the four after-runs;
+about 5.5 hours. In an after-run the default pilot's games must be the control's game for game, or it stops. The
+second after-run of a list prints league − decks only on the three measures (W3 reads it).
+
+**Models trained on other rules, now as training opponents.** In the league arm egg/SWORD-1 and egg/DRAGON-1 are
+piloted by the nets trained on rules 9d8cfc2f12731c1c, before S48, as in step 0 and on the same ground (the host's
+decoding: S48 cannot change a game among these four lists). Here their games are the hero's training data. Salem's
+「用现有模型，记一笔旧规则」 was said for those two pilots' pool run; using them as training opponents is taken
+under the standing approval for training steps and is in the plan he was sent as his to change (retrain the two on
+the current rules first). The self-play prints each model's rules status in the arm's log; the after-run's pass B
+needs `--allow-stale` for the same two and says so.
 
 The pool decides, by Welch 95% intervals on the repeats, value net only, **each new arm at its control's pool N**
 (glory/FOREST-1 50, LD-126; egg/RUNE-1 48, LD-129). This replaces "each arm at its own E-core N" of the first
 registration: the nets are the same size, and the 24-pair E-core time match put two nets of one size at 48 and at
-55 (EGG2.md), a difference the pool reads as about 0.07 of CPU. No E-core time match is run for the arms. An arm
-whose pool CPU ratio is not within 0.05 of its control's is read as not at equal CPU.
+55 (EGG2.md), a difference the pool reads as about 0.07 of CPU. No E-core time match is run for the arms.
+
+**Equal CPU in the pool** is asked of every difference the rule below reads: league against decks only, and each
+of the two against the control. Two arms are at equal CPU when their pool CPU ratios (each against its list's
+default arm) are within 0.05 of each other. The window is relative to the other arm, not EGG2.md's absolute 1.03
+to 1.13 for the follow-up arms, which asked whether an arm was near the default pilot's cost: glory/FOREST-1's
+control stands at 1.09, so an arm at 1.14 is inside here and would be outside there; each rule answers its own
+question and neither is changed. A pair outside 0.05: the arm with the higher ratio is played once more (new
+repeats, on seeds the host registers) at an N lowered by round(excess / 0.010) simulations, the excess being its
+ratio minus the other's and 0.010 the value net's cost a simulation (EGG2.md), and that difference is judged from
+the new run. Still outside: the difference is reported as not at equal CPU and counts as not passing; repeats are
+not added for it, since repeats do not mend a CPU gap.
 
 - **trained opponents add**: the league arm minus the decks-only arm is at least +25 CR with the interval's lower
   end above 0, for at least one of the two lists and the other's interval not wholly below 0. Then the next lists
@@ -208,3 +231,16 @@ takes away the cheapest reason to expect a gain.
   before, has none and is not compared).
 - The pool N of the new arms is their control's, not an E-core time match's (above).
 - Step 1's seeds, measures and predictions W1 to W5 are registered (above); `pilot_league_after.py` is new.
+
+## Amendments before step 1's after-runs and pool run (the host's third review, 2026-12-08 19:32Z)
+
+- `pilot_league_after.py`: a run with any testing option writes under runs/after-test/ and never beside the real
+  files; every gate file has a .meta.json and a file with other settings, or none, stops the run; the default
+  pilot's games differing from the control's stops the run (before, it was only counted); `--allow-stale` on pass
+  B alone; the priority class is logged; league − decks only is printed.
+- `pilot_league_win.py` logs the priority class it set; `pilot_field_run.py`'s recorded config has the label;
+  `pilot_league_play.py` prints each model's rules status.
+- Equal CPU in the pool is asked of league against decks only too, with what follows when it fails (above). The
+  first text asked it only of each arm against its control, which left the two arms the rule reads up to 0.10
+  apart, and said nothing of a failure.
+- The run order starts with the four `--check`; the stale opponents' use in training is written out (above).

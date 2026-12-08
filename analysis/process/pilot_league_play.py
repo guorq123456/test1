@@ -8,8 +8,9 @@
 --opp-specs (`label|spec`) plays that spec, the others --spec. Shards, games, deals, seats, agent seeds, the
 opponent drawn for each game (scaledata.hero_pair), the part files and the finished shards are scaledata's own
 (its _play, _read_part, _finish), so the records go through `scaledata encode` and learn.midrows as before, and a
-run without --opp-specs writes the records `scaledata play` writes. Resumable the same way. Nothing in svsim/
-changes. Run from the repo root with PYTHONPATH set to it.
+run without --opp-specs writes the records `scaledata play` writes. Resumable the same way. It prints one line a
+model with its rules status (learn.provenance), which `scaledata play` does not; a model trained on other rules is
+named, not stopped. Nothing in svsim/ changes. Run from the repo root with PYTHONPATH set to it.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from pathlib import Path
 
 from pilot_field_gate import read_specs                      # beside this file
 
+from svsim.learn.provenance import LABEL, model_info, models_in_spec, status
 from svsim.learn.scaledata import _finish, _play, _read_part, _sha256, hero_pair, pool_of
 
 
@@ -47,6 +49,18 @@ def main() -> None:
     unknown = sorted(set(specs) - set(labels))
     if unknown:
         raise SystemExit(f"--opp-specs names decks the pool does not have: {', '.join(unknown)}")
+    named = []                                   # one line a model, as the gates print; self-play is not stopped
+    for spec in [args.hero_spec, args.spec, *specs.values()]:
+        for m in models_in_spec(spec):
+            if m in named:
+                continue
+            named.append(m)
+            try:
+                st, changed = status(model_info(m))
+                extra = f"，{len(changed)} 个规则文件已改（自对弈不拦，只记这一行）" if st == "stale" else ""
+                print(f"模型规则版本：{Path(m).name} {LABEL.get(st, st)}{extra}", flush=True)
+            except Exception as e:                # noqa: BLE001  a model that cannot be read fails in the workers
+                print(f"模型规则版本：{Path(m).name} 读不了（{e!r}）", flush=True)
     todo, seeds = [], []
     for k in range(args.shards[0], args.shards[1]):
         seed = args.base + args.stride * k

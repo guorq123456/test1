@@ -44,12 +44,17 @@ STEP0 = "analysis/pilot/league4-step0.json"      # step 0's config; its state.js
 DECK, ARM, GEN, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 DRY = len(sys.argv) > 5
 assert DECK in HEROES and ARM in ARMS and GEN in (4, 5), "DECK gloryforest|eggrune, ARM league|decks, GEN 4|5"
+PRIORITY = "priority: not Windows, left as it is"
 if os.name == "nt":
     import ctypes
     k32 = ctypes.windll.kernel32
     k32.GetCurrentProcess.restype = ctypes.c_void_p
     k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
-    k32.SetPriorityClass(k32.GetCurrentProcess(), 0x4000)   # below normal; children inherit
+    k32.GetPriorityClass.argtypes = [ctypes.c_void_p]
+    k32.GetPriorityClass.restype = ctypes.c_uint32
+    PRIORITY = (f"priority: SetPriorityClass returned {k32.SetPriorityClass(k32.GetCurrentProcess(), 0x4000)}, "
+                f"GetPriorityClass {k32.GetPriorityClass(k32.GetCurrentProcess()):#x} (0x4000 is below normal; "
+                "children inherit)")
 HERO, BANK, FIELD, LEAGUE = HEROES[DECK]
 RUN = f"runs/pilot-{DECK}-bot-g1"
 NAME = f"pilot-{DECK}-bot-{ARM}-g{GEN}"
@@ -71,6 +76,9 @@ LOG = open(f"{RUN}/logs/{NAME}{'.dry' if DRY else ''}.log", "a", encoding="utf-8
 def say(s):
     LOG.write(f"== {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {s}\n")
     LOG.flush()
+
+
+say(PRIORITY)
 
 
 def run(args, out=None):
