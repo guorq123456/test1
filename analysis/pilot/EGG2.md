@@ -92,3 +92,51 @@ combo Forest is the deck that leans on both. Registered before any game:
 - **between**: read the unseen-12 number and the baseline's level before proposing anything.
 
 Nothing is installed in the bot, the trainer page or the ladder without Salem's word.
+
+## The chain's result, and two more generations for 精灵 (registered 2026-12-08 ~10:25Z, before any game of g4)
+
+Salem's PC, 2026-12-08 07:47:54Z to 09:55:07Z, two chains at 11 workers each, all eight fits on the graphics card
+(no fit fell back), no stop, no restart. The record is with the learning-plan thread; the headline rows, each at
+the equal-CPU N of its gate (one rerun, as the drivers do):
+
+| | g1 | g2 | g3 alone | g3 + prior | prior over g3 | g3 over g2, same deals |
+|---|---|---|---|---|---|---|
+| glory/FOREST-1, training field | −3.8 ± 4.3 | +4.3 ± 4.8 | **+14.8 ± 4.7** (48.2% / 33.3%, N 55) | +19.3 ± 4.7 (N 38) | +4.5 ± 4.2 | **+11.0 ± 4.4** |
+| egg/RUNE-1, training field | +3.2 ± 4.7 | +14.5 ± 4.4 | **+21.2 ± 4.8** (51.7% / 30.5%, N 57) | +27.3 ± 4.9 (N 39) | +6.2 ± 4.9 | +0.2 ± 4.9 |
+| glory/FOREST-1, unseen 12 | | | **+4.5 ± 4.4** (53.7% / 49.2%, N 50) | +6.0 ± 4.7 (N 33) | +1.5 ± 4.7 | |
+| egg/RUNE-1, unseen 12 | | | **+18.3 ± 4.7** (70.7% / 52.3%, N 53) | +26.0 ± 4.6 (N 35) | +7.7 ± 4.2 | |
+
+- Efficiency cores (affinity 0x3FC3FC, 15 workers, `--time 24`): ratios 1.078, 1.171 (精灵 g3 alone, + prior) and
+  1.199, 1.152 (巫师); N for a pool run 51, 32 and 48, 34.
+- Predictions: G1 held. G2: at least +5 held for both; at least +15 held for 巫师, not for 精灵 (+14.8). G3: 巫师
+  held (29.8%), 精灵 did not (35.7%). G4 held. G5: at least 0 on the training field held for both; on the unseen 12
+  the prior was +1.5 (精灵, under +3 as expected) and +7.7 (巫师, the 0.25 side happened). G6: 巫师 held, 精灵 did
+  not.
+- **What the 精灵 result decides:** +14.8 is between the two lines, so the unseen-12 number and the baseline's level
+  are read first: +4.5 ± 4.4 against a baseline of 49.2%. Most of the training-field gain did not carry.
+- Two things that are not as written above. (1) The chains ran at normal priority: the drivers call
+  `SetPriorityClass(GetCurrentProcess(), 0x4000)` through ctypes without declaring the handle's type, the 64-bit
+  pseudo-handle is truncated and the call fails (error 6); the same holds for every earlier PC run of these drivers.
+  Search is by simulation count, so no game changes; the gates' CPU ratios were taken with both chains running at
+  the same priority. (2) After its one rerun, each of the four training-field rows above still has an in-gate ratio
+  over 1.08 (1.108, 1.109, 1.096, 1.135); the unseen rows are at 1.042 to 1.065.
+
+**Extension, 精灵 only.** On the same deals g3 is +11.0 ± 4.4 over g2, so this deck's curve had not flattened at
+g3 (巫师's had: +0.2 ± 4.9; the two December pilots before it gained 5 to 6 points from g2 to g3). Before anything
+is proposed about the inputs, the cheapest question is whether more of the same recipe closes the gap:
+`pilot_next_win.py gloryforest 4 22`, `... 5 22`, then `pilot_prior_win.py gloryforest 22 4 5` (the drivers'
+layout: self-play +7000 and +9000, gates +8000 and +10000, time matches +8900, +10900, +11900), alone on the PC at
+22 workers, launched below normal priority from the launcher. Then the unseen 12 on the same deals as above
+(97540000) for g5 alone and g5 + its prior at their equal-CPU N, and the efficiency-core time matches at seeds
++12030 (g5 alone) and +12130 (g5 + prior). 巫师 is not extended. This is inside Salem's standing approval for
+training steps of this line (S49); nothing is installed anywhere.
+
+- (X1) g4 over g3 on g4's deals is at least 0: 0.75; at least +5: 0.4. g5 over g4 on g5's deals is at least +5: 0.25.
+- (X2) g5 alone at equal CPU on the training field is at least +15: 0.75; at least +20: 0.45.
+- (X3) Unseen 12, g5 alone at equal CPU: at least +10: 0.35; at least as good as g3 alone on the same deals: 0.65.
+- **What it decides.** Unseen 12, g5 alone, **at least +10**: more generations are this deck's remedy; no input
+  change is proposed and g5 is the arm for the pool. **At most +5**: more of the same recipe does not carry to
+  decks it has not met; the proposal to Salem is then the plan's step 2 in its cheapest form (combo count and
+  evolved-this-turn as inputs, this deck retrained as the comparison), and the pool arm is g5 if it is at least as
+  good as g3 on the unseen deals, else g3. **Between**: both numbers are reported and the same rule picks the pool
+  arm.
