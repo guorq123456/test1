@@ -168,3 +168,45 @@ Alone on the PC at 22 workers, below normal priority (read back), all three fits
   (4,5) as the side arm.
 - Not as written: after its one rerun the prior's training-field row is still at 1.176, g5's at 1.085, and the
   prior's unseen row at 1.083.
+
+## The whole-pool run, and two more generations for 巫师 (registered 2026-12-08 ~15:20Z, before any game of its g4)
+
+The host's run (LD-126, LD-127): period 5's frozen pool, all 78 members, ladder conditions, Salem's PC on the
+efficiency cores, 5 repeats of 1200 games an arm, nothing void and no repeat at a bound. Relative CR is against the
+pool's frozen mean (1515); the difference is against the same list on the default play (Welch, 95%).
+
+| arm | N | relative CR | over the default play | CPU ratio |
+|---|---|---|---|---|
+| glory/FOREST-1, default | 100 | −218 (−226 to −210) | | |
+| glory/FOREST-1, g3 alone | 51 | −151 (−178 to −123) | +67 (+40 to +95) | 1.07 |
+| glory/FOREST-1, g5 alone | 50 | −102 (−124 to −80) | **+116 (+94 to +138)** | 1.09 |
+| glory/FOREST-1, g4 + prior (4,5) | 31 | −35 (−51 to −19) | +183 (+167 to +199) | **1.28** |
+| egg/RUNE-1, default | 100 | −169 (−197 to −140) | | |
+| egg/RUNE-1, g3 alone | 48 | −77 (−95 to −59) | **+91 (+62 to +120)** | 1.08 |
+| egg/RUNE-1, g3 + prior | 34 | +30 (−1 to +61) | +199 (+164 to +234) | **1.33** |
+
+- The value net alone, at 1.07 to 1.09 times the default play's CPU, is worth about 100 CR for both lists against
+  opponents that are 93% to 96% players' own strategies.
+- 精灵's two more generations, which showed nothing on the training field, are worth about 49 CR in the pool (Welch
+  on the five repeats each: +19 to +78), in line with the unseen 12 (+5.0 ± 4.7).
+- The prior arms are not at equal CPU (1.28, 1.33) although their N was set on the efficiency cores: the time match
+  on the training field does not carry to ladder conditions for them. Their differences are not equal-CPU numbers.
+- 精灵 is not behind 巫师 in the pool, so nothing here asks for the input change.
+
+**Extension, 巫师.** The reason 巫师 was not extended was that its curve had flattened on the training field
+(g3 over g2 +0.2 ± 4.9). 精灵 shows that a flat training field does not mean no gain where it counts: g4 and g5
+added nothing there and about 49 CR in the pool. So the same extension for 巫师, to see whether five generations
+should be the recipe's length: `pilot_next_win.py eggrune 4 22`, `... 5 22`, `pilot_prior_win.py eggrune 22 4 5`
+(self-play 97587000 and 97589000, gates 97588000 and 97590000, time matches +8900, +10900, +11900), alone on the PC
+at 22 workers, below normal priority. Then the unseen 12 on the deals already played (97600000) for g5 alone and the
+prior (4,5) arm on its init net, each at its equal-CPU N with one rerun over 1.08 (and g4 alone when the init is g4),
+and the efficiency-core time matches at 97592030 (g5 alone) and 97592130 (the prior arm). The pool arms are the
+host's step, registered by the host. Inside Salem's standing approval for training steps of this line (S49).
+
+- (Y1) Training field: g4 over g3 on g4's deals is at least +5: 0.15; g5 alone at equal CPU is at least +20: 0.55.
+- (Y2) Unseen 12, same deals: g5 alone is at least as good as g3 alone: 0.7; at least +5 better: 0.35.
+- (Y3) Unseen 12, same deals: the prior (4,5) arm is at least as good as the prior (2,3) arm: 0.65.
+- (Y4) Pool (the host's run): g5 alone over g3 alone is at least +25 CR: 0.5.
+- **What it decides.** g5 at least as good as g3 on the unseen deals and at least +25 CR in the pool, as for 精灵:
+  the next lists are trained for five generations. Not better on either: three generations stay the default and
+  精灵 is read as that deck's own case. One of the two: reported as mixed, no change to the default.
