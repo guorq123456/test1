@@ -29,14 +29,16 @@ HEROES = {"forest": ("bot/T1-FOREST-1", 86960000), "sword": ("bot/T1-SWORD-1", 8
           "dragon": ("bot/T3-DRAGON-1", 87080000), "abyss": ("bot/T1-ABYSS-1", 87140000),
           "forest2": ("bot/T3-FOREST-2", 87240000),     # the bot's combo elf (WGP comparison report 2026-11-15, section 7)
           # the lists 茄子 posted on X (analysis/pilot/EGG.md; Salem 2026-12-06)
-          "eggsword": ("egg/SWORD-1", 97300000), "eggdragon": ("egg/DRAGON-1", 97360000)}
+          "eggsword": ("egg/SWORD-1", 97300000), "eggdragon": ("egg/DRAGON-1", 97360000),
+          # glory's tournament combo Forest and 茄子's 秘術巫師 (analysis/pilot/EGG2.md; Salem 2026-12-08)
+          "gloryforest": ("glory/FOREST-1", 97520000), "eggrune": ("egg/RUNE-1", 97580000)}
 DECK, W = sys.argv[1], int(sys.argv[2])
 DRY = "dry" in sys.argv[3:]
 A, B = tuple(int(x) for x in sys.argv[3:] if x != "dry") or (2, 3)
 TIMES = {(2, 3): 9800, (4, 5): 11900}       # time-match seeds inside the bank (the analysis ledger, ac6f25a1)
 assert (A, B) in TIMES, "A B: 2 3 or 4 5"
 SUF = "" if (A, B) == (2, 3) else f"-g{B}"
-assert DECK in HEROES, "DECK forest|sword|dragon|abyss|forest2|eggsword|eggdragon"
+assert DECK in HEROES, "DECK forest|sword|dragon|abyss|forest2|eggsword|eggdragon|gloryforest|eggrune"
 if os.name == "nt":
     import ctypes
     k = ctypes.windll.kernel32
@@ -44,7 +46,9 @@ if os.name == "nt":
 HERO, BANK = HEROES[DECK]
 FIELD = {"forest2": "analysis/pilot/fields/bot-frozen7-forest2.txt",
          "eggsword": "analysis/pilot/fields/bot-frozen7-egg-sword.txt",
-         "eggdragon": "analysis/pilot/fields/bot-frozen7-egg-dragon.txt"}.get(DECK, "analysis/pilot/fields/bot-frozen7.txt")
+         "eggdragon": "analysis/pilot/fields/bot-frozen7-egg-dragon.txt",
+         "gloryforest": "analysis/pilot/fields/bot-frozen7-glory-forest.txt",
+         "eggrune": "analysis/pilot/fields/bot-frozen7-egg-rune.txt"}.get(DECK, "analysis/pilot/fields/bot-frozen7.txt")
 RUN = f"runs/pilot-{DECK}-bot-g1"
 L = f"{RUN}/logs"
 

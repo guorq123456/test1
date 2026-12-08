@@ -13,9 +13,12 @@ if os.name == "nt":
 # non-Forest decks, in a field with it in place of T1-FOREST-1
 # egg/SWORD-1, egg/DRAGON-1: the lists 茄子 posted on X (analysis/pilot/EGG.md, Salem 2026-12-06), each against the
 # six bot decks of the other classes
+# glory/FOREST-1, egg/RUNE-1: analysis/pilot/EGG2.md (Salem 2026-12-08), the same way
 FIELD = {"bot/T3-FOREST-2": "analysis/pilot/fields/bot-frozen7-forest2.txt",
          "egg/SWORD-1": "analysis/pilot/fields/bot-frozen7-egg-sword.txt",
-         "egg/DRAGON-1": "analysis/pilot/fields/bot-frozen7-egg-dragon.txt"}.get(HERO, "analysis/pilot/fields/bot-frozen7.txt")
+         "egg/DRAGON-1": "analysis/pilot/fields/bot-frozen7-egg-dragon.txt",
+         "glory/FOREST-1": "analysis/pilot/fields/bot-frozen7-glory-forest.txt",
+         "egg/RUNE-1": "analysis/pilot/fields/bot-frozen7-egg-rune.txt"}.get(HERO, "analysis/pilot/fields/bot-frozen7.txt")
 RUN = f"runs/{NAME}"
 SELF, HOLD, GATE, TIME = BASE, BASE + 1000, BASE + 2000, BASE + 2900
 ENV = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUTF8="1")

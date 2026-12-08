@@ -14,9 +14,10 @@ import sys
 import time
 
 HEROES = {"forest2": ("bot/T3-FOREST-2", 87240000),
-          "eggsword": ("egg/SWORD-1", 97300000), "eggdragon": ("egg/DRAGON-1", 97360000)}   # analysis/pilot/EGG.md
+          "eggsword": ("egg/SWORD-1", 97300000), "eggdragon": ("egg/DRAGON-1", 97360000),    # analysis/pilot/EGG.md
+          "gloryforest": ("glory/FOREST-1", 97520000), "eggrune": ("egg/RUNE-1", 97580000)}   # analysis/pilot/EGG2.md
 DECK, W = sys.argv[1], sys.argv[2]
-assert DECK in HEROES, "DECK forest2|eggsword|eggdragon"
+assert DECK in HEROES, "DECK forest2|eggsword|eggdragon|gloryforest|eggrune"
 if os.name == "nt":
     import ctypes
     k = ctypes.windll.kernel32
