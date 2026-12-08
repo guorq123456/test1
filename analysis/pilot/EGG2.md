@@ -118,8 +118,9 @@ the equal-CPU N of its gate (one rerun, as the drivers do):
   `SetPriorityClass(GetCurrentProcess(), 0x4000)` through ctypes without declaring the handle's type, the 64-bit
   pseudo-handle is truncated and the call fails (error 6); the same holds for every earlier PC run of these drivers.
   Search is by simulation count, so no game changes; the gates' CPU ratios were taken with both chains running at
-  the same priority. (2) After its one rerun, each of the four training-field rows above still has an in-gate ratio
-  over 1.08 (1.108, 1.109, 1.096, 1.135); the unseen rows are at 1.042 to 1.065.
+  the same priority. (2) After its one rerun, six of the eight training-field rows above still have an in-gate
+  ratio over 1.08: g3 alone and g3 + prior of both decks (1.108, 1.109, 1.096, 1.135) and 巫师's g1 and g2 (1.111,
+  1.098); the unseen rows are at 1.042 to 1.065.
 
 **Extension, 精灵 only.** On the same deals g3 is +11.0 ± 4.4 over g2, so this deck's curve had not flattened at
 g3 (巫师's had: +0.2 ± 4.9; the two December pilots before it gained 5 to 6 points from g2 to g3). Before anything
@@ -140,3 +141,30 @@ training steps of this line (S49); nothing is installed anywhere.
   evolved-this-turn as inputs, this deck retrained as the comparison), and the pool arm is g5 if it is at least as
   good as g3 on the unseen deals, else g3. **Between**: both numbers are reported and the same rule picks the pool
   arm.
+
+## The extension's result (Salem's PC, 2026-12-08 10:35:19Z to 12:02:28Z)
+
+Alone on the PC at 22 workers, below normal priority (read back), all three fits on the graphics card, no stop.
+
+| glory/FOREST-1 | g3 alone | g4 alone | g5 alone | prior (2,3) on g3 | prior (4,5) on g4 |
+|---|---|---|---|---|---|
+| training field, own deals, equal-CPU row | +14.8 ± 4.7 (N 55, 1.108) | +15.2 ± 4.7 (N 54, 1.078) | +15.0 ± 4.7 (N 56, 1.085) | +19.3 ± 4.7 (N 38, 1.109) | +24.2 ± 4.4 (N 37, **1.176**) |
+| unseen 12, the same 300 deals | +4.5 ± 4.4 (N 50) | +6.0 ± 4.5 (N 50) | **+9.5 ± 4.8** (N 50, 58.7% / 49.2%) | +6.0 ± 4.7 (N 33) | +13.7 ± 4.4 (N 32, 1.083) |
+
+- Same deals, training field: g4 over g3 −3.2 ± 4.5 (g3 on g4's deals is +18.3 ± 4.5); g5 over g4 −1.2 ± 4.7, so the
+  prior's init is g4 and the prior arm is g4 + prior (4,5); the prior over g4 +8.0 ± 4.7. Because the init is g4,
+  g4 alone was also played on the unseen deals.
+- Same deals, unseen 12: g5 over g3 +5.0 ± 4.7; prior (4,5) arm over g5 alone +4.2 ± 4.4; prior (4,5) arm over the
+  prior (2,3) arm +7.7 ± 4.5.
+- Efficiency cores: ratios 1.120 (g5 alone, N 56) and 1.212 (g4 + prior, N 37); N for a pool run 50 and 31.
+- Predictions. X1: g4 over g3 at least 0 did not hold (−3.2); at least +5 did not; g5 over g4 at least +5 did not
+  (as expected). X2: at least +15 held at the line (+15.0), at least +20 did not. X3: at least +10 did not (+9.5);
+  at least as good as g3 on the same deals held (+5.0 ± 4.7).
+- The reason given for the extension was wrong: the curve had flattened at g3. On the training field two more
+  generations added nothing; on the unseen 12 the value net alone gained 5 points with an interval that touches 0,
+  and the prior fitted from the later generations gained more.
+- **What it decides:** +9.5 is between the two lines, so both numbers stand as reported and no input change is
+  proposed on this result. The pool arm is g5 alone (at least as good as g3 on the unseen deals), with g4 + prior
+  (4,5) as the side arm.
+- Not as written: after its one rerun the prior's training-field row is still at 1.176, g5's at 1.085, and the
+  prior's unseen row at 1.083.
