@@ -1,0 +1,65 @@
+{
+ "about": "analysis/ladder/tools/pilot_pool.py run: the follow-up of LD-126/127 (LD-129) on the same frozen pool of period 5 (78 members, 9644be4fdc624621) under the same conditions: egg/RUNE-1's g5 alone and its prior (4,5) arm (analysis/pilot/EGG2.md, the extension of 2026-12-08), and the two prior arms of LD-126 at a lower N, all prior arms at N 20 and g5 alone at g3's N 48, aimed at the value-net-only arms' 1.07-1.09 CPU ratio in the pool; each list's default play rerun in the same run as the reference. Models copied into analysis/scaling/models/learn-egg/ (not in git), priors through pilot_pool.py prefill; moved out afterwards. Seeds: SEEDS 97740000～97789999, file order.",
+ "arms": [
+  {
+   "label": "eggrune-g5",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:48+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggrune-bot-g5.npz+netmid+netany",
+   "seeds": [
+    97740000,
+    97747000
+   ],
+   "ref": "eggrune-default"
+  },
+  {
+   "label": "eggrune-default",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:100+plan",
+   "seeds": [
+    97747000,
+    97754000
+   ],
+   "ref": null
+  },
+  {
+   "label": "eggrune-prior45",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:20+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggrune-bot-g5.npz+netmid+netany+puct=analysis/scaling/models/learn-egg/prior-pilot-eggrune-bot-g5-ft-t05-prefilled.npz:2:1",
+   "seeds": [
+    97754000,
+    97761000
+   ],
+   "ref": "eggrune-default"
+  },
+  {
+   "label": "eggrune-prior-n20",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:20+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggrune-bot-g3.npz+netmid+netany+puct=analysis/scaling/models/learn-egg/prior-pilot-eggrune-bot-ft-t05-prefilled.npz:2:1",
+   "seeds": [
+    97761000,
+    97768000
+   ],
+   "ref": "eggrune-default"
+  },
+  {
+   "label": "gloryforest-prior-n20",
+   "deck": "1.1.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM",
+   "strategy": "bot:mcts:20+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-gloryforest-bot-g4.npz+netmid+netany+puct=analysis/scaling/models/learn-egg/prior-pilot-gloryforest-bot-g5-ft-t05-prefilled.npz:2:1",
+   "seeds": [
+    97768000,
+    97775000
+   ],
+   "ref": "gloryforest-default"
+  },
+  {
+   "label": "gloryforest-default",
+   "deck": "1.1.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM",
+   "strategy": "bot:mcts:100+plan",
+   "seeds": [
+    97775000,
+    97782000
+   ],
+   "ref": null
+  }
+ ]
+}
