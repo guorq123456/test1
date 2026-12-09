@@ -1,0 +1,65 @@
+{
+ "about": "analysis/ladder/tools/pilot_pool.py run: the learning line's EGG3 step 1 judged in the pool (LD-132): glory/FOREST-1's and egg/RUNE-1's league arm (g4, g5 trained against opponents piloted by their own pilots) and decks-only arm (the same opponent lists on the default play), g5 alone at its control's pool N (glory/FOREST-1 50, LD-126/127; egg/RUNE-1 48, LD-129/130), on LD-126's frozen pool of period 5 (78 members, 9644be4fdc624621, --expect-hash) under the same conditions; each list's default play rerun in the same run as the CPU-ratio reference (EGG3 'Every pool run'). Nets copied from the PC's learning clone into analysis/scaling/models/learn-egg/ (not in git), moved out afterwards. Seeds: SEEDS 97890000～97989999, this file 97890000～97931999, file order.",
+ "arms": [
+  {
+   "label": "gloryforest-league",
+   "deck": "1.1.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM",
+   "strategy": "bot:mcts:50+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-gloryforest-bot-league-g5.npz+netmid+netany",
+   "seeds": [
+    97890000,
+    97897000
+   ],
+   "ref": "gloryforest-default"
+  },
+  {
+   "label": "gloryforest-decks",
+   "deck": "1.1.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM",
+   "strategy": "bot:mcts:50+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-gloryforest-bot-decks-g5.npz+netmid+netany",
+   "seeds": [
+    97897000,
+    97904000
+   ],
+   "ref": "gloryforest-default"
+  },
+  {
+   "label": "gloryforest-default",
+   "deck": "1.1.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM",
+   "strategy": "bot:mcts:100+plan",
+   "seeds": [
+    97904000,
+    97911000
+   ],
+   "ref": null
+  },
+  {
+   "label": "eggrune-league",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:48+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggrune-bot-league-g5.npz+netmid+netany",
+   "seeds": [
+    97911000,
+    97918000
+   ],
+   "ref": "eggrune-default"
+  },
+  {
+   "label": "eggrune-decks",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:48+plan+setnet=analysis/scaling/models/learn-egg/net-pilot-eggrune-bot-decks-g5.npz+netmid+netany",
+   "seeds": [
+    97918000,
+    97925000
+   ],
+   "ref": "eggrune-default"
+  },
+  {
+   "label": "eggrune-default",
+   "deck": "1.3.cH1g.cH1g.cH1g.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.ey9O.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.fL2-.g59G.g59G.g59G.g5Ok.g5Ok.g5Ok.g5Rs.g5Rs.g5eM.g5eM.g5hU.g5hU.g5hU.g5t-.g5t-.g5t-.g5u8.g5u8.g5u8",
+   "strategy": "bot:mcts:100+plan",
+   "seeds": [
+    97925000,
+    97932000
+   ],
+   "ref": null
+  }
+ ]
+}
