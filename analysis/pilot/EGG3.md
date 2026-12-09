@@ -256,6 +256,74 @@ takes away the cheapest reason to expect a gain.
 - (W5) Pool, at the first judging: the league arm is under its control by 25 CR or more with the interval's upper
   end under 0, for at least one list (two or three opponents taught something narrower): 0.15.
 
+### Result on the three measures (Salem's PC, 2026-12-08 21:15Z to 2026-12-09 01:59Z; the pool is not played yet)
+
+22 workers at below-normal priority (each driver logged 0x4000), the learning clone at 670d20ac (0014's scripts,
+which are 0012's; pulled before the first game, tracked files unmodified), the four `--check` and two dry runs
+passed first, no error, no restart, the fits on the GPU. The eight trainings took 26 to 42 minutes each, the four
+after-runs 4 to 5 minutes each; 4 h 43 min in all. **One departure from the text above:** the after-runs were not
+started apart from the training with a pull in between; one launcher (`C:\claude\learn\run-league-step1.cmd`) ran
+the eight trainings and then the four after-runs in the registered order, each step only if the one before ended
+with exit code 0. The pull that sentence wanted was for scripts not yet online when it was written; they were all
+online, and pulled, before the training began.
+
+Training field (the driver's gate, 300 pairs, the arm at its equal-CPU N after the one rerun; the control's net of
+the same generation on the same deals at the same N):
+
+| list | arm | gen | N | over mcts:100+plan (95%) | CPU ratio | control there | CPU ratio | arm − control |
+|---|---|---|---|---|---|---|---|---|
+| glory/FOREST-1 | league | g4 | 53 | +14.3 ± 4.8 | 1.094 | +11.8 ± 4.6 | 1.071 | +2.5 ± 4.2 |
+| glory/FOREST-1 | league | g5 | 50 | +13.3 ± 4.8 | 1.047 | +15.2 ± 4.8 | 1.077 | −1.8 ± 4.4 |
+| glory/FOREST-1 | decks only | g4 | 54 | +12.7 ± 4.4 | 1.073 | +12.7 ± 4.5 | 1.096 | +0.0 ± 4.5 |
+| glory/FOREST-1 | decks only | g5 | 51 | +12.3 ± 4.2 | 1.074 | +17.7 ± 4.3 | 1.111 | −5.3 ± 4.4 |
+| egg/RUNE-1 | league | g4 | 53 | +20.3 ± 4.9 | 1.093 | +17.5 ± 4.7 | 1.040 | +2.8 ± 4.7 |
+| egg/RUNE-1 | league | g5 | 55 | +21.5 ± 4.6 | 1.079 | +23.8 ± 4.9 | 1.061 | −2.3 ± 4.7 |
+| egg/RUNE-1 | decks only | g4 | 54 | +19.2 ± 4.7 | 1.049 | +19.3 ± 4.8 | 1.042 | −0.2 ± 4.7 |
+| egg/RUNE-1 | decks only | g5 | 53 | +18.2 ± 4.5 | 1.096 | +18.7 ± 4.6 | 1.058 | −0.5 ± 4.3 |
+
+Before the rerun (the time match's N): league g4 N 62 1.178, g5 N 59 1.183; decks g4 N 60 1.113, g5 N 62 1.224 for
+glory/FOREST-1; league g4 N 62 1.178, g5 N 64 1.174; decks g4 N 60 1.114, g5 N 61 1.158 for egg/RUNE-1. The hero of
+the self-play: g3 at N 66 (glory/FOREST-1) and N 68 (egg/RUNE-1) for g4, the arm's g4 at its time-match N for g5.
+
+The after-runs: each arm's g5 at the control's N, 300 pairs, the default pilot's games the control's on every deal
+(checked game by game in each of the twelve runs). Win rates; differences paired, 95%; the arm's CPU ratio in brackets.
+
+| list (N) | measure | mcts:100+plan | control g5 | league g5 | decks only g5 | league − control | decks − control | league − decks |
+|---|---|---|---|---|---|---|---|---|
+| glory/FOREST-1 (50) | unseen twelve | 49.2% | 58.7% | 56.0% (1.057) | 60.7% (1.066) | −2.7 ± 4.8 | +2.0 ± 4.6 | −4.7 ± 4.9 |
+| glory/FOREST-1 (50) | pilot field, pass A | 43.0% | 47.5% | 55.0% (1.023) | 58.8% (1.035) | +7.5 ± 4.5 | +11.3 ± 4.7 | −3.8 ± 4.6 |
+| glory/FOREST-1 (50) | pilot field, pass B | 36.5% | 44.3% | 55.5% (1.040) | 54.2% (1.038) | +11.2 ± 4.7 | +9.8 ± 4.9 | +1.3 ± 4.8 |
+| egg/RUNE-1 (55) | unseen twelve | 52.3% | 70.7% | 68.7% (1.062) | 77.7% (1.046) | −2.0 ± 4.6 | +7.0 ± 4.4 | −9.0 ± 4.2 |
+| egg/RUNE-1 (55) | pilot field, pass A | 46.0% | 64.0% | 69.3% (1.072) | 75.3% (1.088) | +5.3 ± 4.2 | +11.3 ± 4.3 | −6.0 ± 4.1 |
+| egg/RUNE-1 (55) | pilot field, pass B | 35.2% | 61.7% | 65.7% (1.130) | 68.7% (1.156) | +4.0 ± 4.7 | +7.0 ± 4.6 | −3.0 ± 4.4 |
+
+- **Predictions.** W1: league − control at least 0 for both, no (−1.8, −2.3; 0.25 given); decks only − control at
+  least 0 for both, no (−5.3, −0.5; 0.25). W2: league − control at least 0 for both, no (−2.7, −2.0; 0.25); under −5
+  for at least one, no (0.3). W3: league − control at least +3 for at least one, yes for both (+11.2, +4.0; 0.55);
+  decks only − control at least +3 for at least one, yes for both (+9.8, +7.0; I gave 0.35, too low); league −
+  decks only at least 0 for both, no (+1.3, −3.0; 0.4). W4 and W5 are the pool's.
+- **What the three measures show; none of them decides (the pool does).**
+  - Nothing here says that opponents who pilot well add to the same lists piloted by mcts:100+plan. League − decks
+    only is under 0 in five of the six cells and its interval is under 0 in two (egg/RUNE-1: unseen twelve −9.0 ± 4.2,
+    pass A −6.0 ± 4.1); the one cell above 0 is +1.3 ± 4.8, on the pass whose opponents are the very pilots the
+    league arm trained against.
+  - Both new arms are over the control on the pilot field, on both passes and for both lists (+4.0 to +11.3). The
+    pilot field's lists are the lists these arms trained against and the control never met, so this is "it has
+    seen these lists" and not a gain carried elsewhere.
+  - Carried elsewhere, on the unseen twelve: decks only is over the control for egg/RUNE-1 (+7.0 ± 4.4), level for
+    glory/FOREST-1 (+2.0 ± 4.6); the league arm is level or a little under for both (−2.7, −2.0).
+  - On the training field (the bot lists the arms' last two generations did not play) the arms are level with the
+    control, but for glory/FOREST-1 decks only g5 (−5.3 ± 4.4, the control at 0.04 more CPU).
+  - Eighteen paired differences are read here, each ± 4 to 5; one or two outside their interval by chance are to be
+    expected. Why the league arm would be under the decks-only arm was not looked into (no game was read).
+- **Models** (`analysis/scaling/models/` of the PC's learning clone; sha256): `net-pilot-gloryforest-bot-league-g5.npz`
+  b0defff96e1ab920…, `net-pilot-gloryforest-bot-decks-g5.npz` ba8bd85916c19e00…, `net-pilot-eggrune-bot-league-g5.npz`
+  17d84fa3ea179f18…, `net-pilot-eggrune-bot-decks-g5.npz` aa5f53d9b0e5eff6…; their g4: 1e7b282f7cdda504…,
+  c3f73dcf9d25b94c…, ea890438fcc43e23…, ef17ea8c8a2b6031…. For the pool: glory/FOREST-1's two arms at N 50,
+  egg/RUNE-1's two at N 48, as registered.
+- **The pool** waits for Salem's word (asked 2026-12-08 20:31Z, the whole of it, not yet answered). Until then
+  step 1 has no outcome.
+
 ## Amendments to the first registration (the host's review of 2026-12-08 16:20Z, written 16:35Z; no pilot had played)
 
 - Step 0's seeds moved from +13000 to +13300 in each bank, and the plumbing tests are listed (above).
