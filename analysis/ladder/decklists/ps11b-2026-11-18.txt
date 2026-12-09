@@ -1,6 +1,7 @@
 # 外部真实卡表：Shadowverse Premier Series 26-27 第 11 节后半（11/18 JST）两场（MURASH GAMING 对 レバンガ北海道、REJECT 对 Crazy Raccoon）四队赛前公布的卡表，共 28 副，附使用/胜负。
 # 来源：shadowverse-vision.com/decks（汇总官方卡表文章；页面写「第11節後半(11/18)分までのデッキリストを掲載」），2026-11-24 19:5xZ 在 Salem 电脑上 Claude 应用的内置浏览器里渲染后抓取；28 副的 sha256（逐行拼接）e5a6b19e898b2ad0，页面上和这里一致。第 11 节前半两场（DFM 对 ZETA、RID 对 VL）在 ps1011-2026-11-11.txt，本次页面上的和那份逐副一致。
 # 格式：label|hash|节|队|选手|职业|胜负（空=未使用）。队名缩写同 wgpq 文件。用于第 3 期特殊期（S27）和比对；永远不进任何搜索、自对弈卡池或训练数据。
+# S50（Salem 2026-12-09）：例外只有一处——学习方案线的「尺子」可以把职业联赛逐手记录里的局面摆进模拟器、从那个局面让几种打法各走一步或一回合和高手比（云端，不打整局）；仍不进训练、自对弈卡池、天梯和池子。见 DEVIATIONS S50、LEDGER LD-135。
 ps11b/RUNE-MRG-Toby|1.3.cH3E.cH3E.eB7k.eB7k.eB7k.eBKO.eBKO.eBKO.eBpe.eBpe.eBpe.fDXk.fDXk.fKK6.fKK6.fKNE.fKNE.fKNE.fKZk.fKZk.fKZk.fKcs.fKcs.fKpM.fKpM.fKpM.fKsU.fKsU.fKsU.fL2-.fL2-.fL2-.fL38.fL38.fL38.fink.fink.fink.fjTe.fjTe|第11節後半|MURASH GAMING|Toby|ウィッチ|バトル2で使用し敗北
 ps11b/FOREST-MRG-Spicies|1.1.e4Gg.e4Gg.e4Gg.e6x8.e6x8.e6x8.eVLe.eVLe.eVLe.etGk.etGk.etGk.etl-.etl-.etl-.etm8.fFRw.fFRw.fFRw.fGAU.fGAU.fGAU.fGAe.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.feOU.feOU.feOU.fea-.fea-.fea-.fzqM.fzqM|第11節後半|MURASH GAMING|Spicies|エルフ|バトル3で使用し勝利
 ps11b/DRAGON-MRG-Spicies|1.4.e3ls.e3ls.e3ls.ebxM.ebxM.ebxM.e-M0.fDE-.fDE-.fDXk.fDXk.fDXk.flAs.flAs.flAs.flD-.flD-.flD-.flQU.flQU.flQU.flg6.flg6.flg6.fljE.fljE.fljE.flvk.flvk.flvk.g7bM.g7bM.g7bM.g7r8.g7r8.g7r8.g87k.g8KO.g8KO.g8KO|第11節後半|MURASH GAMING|Spicies|ドラゴン|バトル4で使用し敗北
