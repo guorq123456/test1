@@ -324,6 +324,53 @@ The after-runs: each arm's g5 at the control's N, 300 pairs, the default pilot's
 - **The pool** waits for Salem's word (asked 2026-12-08 20:31Z, the whole of it, not yet answered). Until then
   step 1 has no outcome.
 
+### The pool, first judging (the host's run LD-132 on Salem's PC, 2026-12-09 08:27Z to 10:41Z)
+
+Salem said yes to the whole of the pool part on the decision card (2026-12-09 08:09:54Z: the first judging, the
+replays if CPU does not line up, the five more repeats if undecided). The efficiency cores, 15 processes at
+below-normal priority, LD-126's frozen pool of 78; six arms of 5 repeats × 1200 games, the last 600 read. **The run
+was cut at 09:12:33Z by Windows restarting the PC for an update** (a planned restart by the update service, read
+from the System event log; no power loss, bugcheck or hardware event in seven days) and resumed at 09:43:50Z in
+the same directory by the evaluator's own resume: the two arms of glory/FOREST-1 had ended before the cut,
+its default arm was about two thirds played (98 games void at the shutdown, replaced in order by new games from the
+registered range; 15 unfinished games replayed on their seeds), the three arms of egg/RUNE-1 are all after it. The
+default arm's CPU a step after the restart is 1.012 of before; with the part before alone as the denominator every
+difference of ratios below stays inside 0.05. The host's summary is `pilot-pool/egg3-2026-12-09/summary.md`; I was
+given the aggregates only.
+
+| list | arm | N | relative CR (95%) | over its default (95%) | CPU ratio |
+|---|---|---|---|---|---|
+| glory/FOREST-1 | default (this run) | 100 | −221 (−246 to −195) | | |
+| glory/FOREST-1 | control g5 (LD-127) | 50 | −102 | | 1.0939 |
+| glory/FOREST-1 | league g5 | 50 | −110 (−131 to −90) | +110 (+83 to +138) | 1.0903 |
+| glory/FOREST-1 | decks only g5 | 50 | −91 (−114 to −68) | +130 (+101 to +158) | 1.0510 |
+| egg/RUNE-1 | default (this run) | 100 | −159 (−167 to −151) | | |
+| egg/RUNE-1 | control g5 (LD-130) | 48 | −51 | | 1.1169 |
+| egg/RUNE-1 | league g5 | 48 | −26 (−43 to −8) | +133 (+116 to +150) | 1.0799 |
+| egg/RUNE-1 | decks only g5 | 48 | −29 (−52 to −5) | +130 (+107 to +154) | 1.0872 |
+
+- **Equal CPU** (full precision, the host's): decks only against the control 0.0429 and 0.0297 apart, league against
+  decks only 0.0393 and 0.0073, league against the control 0.0036 and 0.0370 (glory/FOREST-1, egg/RUNE-1). All
+  within 0.05: every difference is at equal CPU and nothing is replayed.
+- **The differences** (Welch 95%, 5 repeats an arm; the controls are other days' runs, whose default arms this
+  run's repeat: glory/FOREST-1 −3.0 and −7.5 from LD-127's and LD-130's, egg/RUNE-1 +9.6 and +3.3, each interval
+  holding 0):
+
+  | list | league − decks only | decks only − control | league − control |
+  |---|---|---|---|
+  | glory/FOREST-1 | −19.3 (−45.0 to +6.5) | +10.9 (−15.8 to +37.6) | −8.3 (−33.7 to +17.0) |
+  | egg/RUNE-1 | +2.7 (−22.1 to +27.5) | +21.9 (−5.3 to +49.0) | +24.5 (+0.6 to +48.5) |
+
+- **The outcome at the first judging: five more repeats.** "Trained opponents add": no list has league − decks only
+  at +25 with its lower end above 0. "Only the lists add": neither has decks only − control there. "Neither" wants
+  the four upper ends under +25, and three are over (+37.6, +27.5, +49.0). So the four new arms get five more
+  repeats, each at the N it has (50, 50, 48, 48), in a run of six arms with the two default arms; equal CPU is not
+  judged again; the CR is put together with this run's (ten repeats for a new arm against the control's five, ten
+  against ten between the two new arms), and the same rules are read once more: still undecided counts as no gain.
+- **Predictions.** W4: five more repeats (0.4 given, the largest of the four). W5: no; the league arm is not under
+  its control by 25 CR for either list (−8.3, upper end +17.0; +24.5) (0.15 given).
+- Written before any CR of the five more repeats was seen (the host registers and starts that run now).
+
 ## Amendments to the first registration (the host's review of 2026-12-08 16:20Z, written 16:35Z; no pilot had played)
 
 - Step 0's seeds moved from +13000 to +13300 in each bank, and the plumbing tests are listed (above).
